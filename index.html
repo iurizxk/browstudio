@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-PT">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Priscila Almeida Studios — Painel Interno</title>
+  <title>Priscila Almeida Studios</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
     body { margin: 0; background: #f7f4f8; color: #222; }
@@ -12,18 +12,16 @@
       color: #fff;
       padding: 16px 24px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
     }
     header h1 { margin: 0; font-size: 1.2rem; }
-    nav { display: flex; flex-wrap: wrap; gap: 8px; }
     nav button {
       background: transparent;
       border: 1px solid rgba(255,255,255,0.4);
       color: #fff;
       padding: 8px 12px;
+      margin-left: 8px;
       border-radius: 6px;
       cursor: pointer;
     }
@@ -48,75 +46,19 @@
       background: #3b1d4a;
       color: #fff;
       border: none;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 0.92rem;
     }
     .btn:hover { opacity: 0.92; }
-    .btn-secondary {
-      background: #eee7f2;
-      color: #3b1d4a;
-      border: 1px solid #d4c4de;
-    }
-    .btn-danger {
-      background: #b91c1c;
-      color: #fff;
-    }
-    input, select, textarea {
+    input, select {
       width: 100%;
       padding: 8px 10px;
       margin: 6px 0 12px;
       border: 1px solid #ccc;
       border-radius: 6px;
-      font-size: 0.95rem;
     }
-    .row-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-    .calc-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 12px;
-      border: 1px solid #ece6ef;
-      border-radius: 8px;
-      margin-bottom: 8px;
-    }
-    .calc-item label {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin: 0;
-      cursor: pointer;
-      flex: 1;
-    }
-    .calc-item input[type="checkbox"] {
-      width: auto;
-      margin: 0;
-    }
-    .summary-box {
-      background: #faf7fc;
-      border: 1px solid #e2d5eb;
-      border-radius: 8px;
-      padding: 14px;
-      margin-top: 12px;
-    }
-    .note-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 12px;
-      border-bottom: 1px solid #eee;
-    }
-    .note-item:last-child { border-bottom: none; }
-    .note-done { text-decoration: line-through; color: #777; }
-    .muted { color: #666; font-size: 0.9rem; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -128,51 +70,23 @@
   <main id="app"></main>
 
   <script>
-    const STORAGE_KEY = "priscila_almeida_studios_internal_v1";
-
-    const DEFAULT_DATA = {
+    const STUDIO_CONFIG = {
       name: "Priscila Almeida Studios",
       hours: { start: "08:00", end: "19:00" },
       services: [
         { id: "sobrancelhas", name: "Design de Sobrancelhas", durationMin: 45, price: 65 },
         { id: "cilios", name: "Extensão de Cílios", durationMin: 90, price: 140 },
         { id: "combo", name: "Combo Sobrancelhas + Cílios", durationMin: 120, price: 185 }
-      ],
-      notes: []
+      ]
     };
-
-    function loadData() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (!saved) return structuredClone(DEFAULT_DATA);
-        const parsed = JSON.parse(saved);
-        return {
-          name: parsed.name || DEFAULT_DATA.name,
-          hours: parsed.hours || structuredClone(DEFAULT_DATA.hours),
-          services: Array.isArray(parsed.services) ? parsed.services : structuredClone(DEFAULT_DATA.services),
-          notes: Array.isArray(parsed.notes) ? parsed.notes : []
-        };
-      } catch {
-        return structuredClone(DEFAULT_DATA);
-      }
-    }
-
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(studioData));
-    }
-
-    let studioData = loadData();
 
     const state = {
       user: null,
-      activeTab: "home",
-      selectedServiceIds: [],
-      editingServiceId: null
+      activeTab: "home"
     };
 
     function setTab(tab) {
       state.activeTab = tab;
-      state.editingServiceId = null;
       render();
     }
 
@@ -180,8 +94,7 @@
       const nav = document.getElementById("nav-bar");
       const items = [
         { id: "home", label: "Início" },
-        { id: "services", label: "Serviços e Soma" },
-        { id: "notes", label: `Recados (${studioData.notes.filter(n => !n.done).length})` },
+        { id: "services", label: "Serviços" },
         { id: "login", label: state.user ? `Conta (${state.user})` : "Entrar" }
       ];
 
@@ -200,225 +113,26 @@
     function homeView() {
       return `
         <div class="card">
-          <h2>${studioData.name}</h2>
-          <p>Atendimento de segunda a sábado, das <strong>${studioData.hours.start}</strong> às <strong>${studioData.hours.end}</strong>.</p>
-          <p class="muted">Painel interno para consulta de tabela, soma rápida de serviços e recados entre vocês.</p>
-          <div class="row-actions">
-            <button class="btn" onclick="setTab('services')">Ver serviços e somar</button>
-            <button class="btn btn-secondary" onclick="setTab('notes')">Abrir recados</button>
-            <button class="btn btn-secondary" onclick="resetDefaults()">Restaurar padrão</button>
-          </div>
+          <h2>Bem-vindo ao ${STUDIO_CONFIG.name}</h2>
+          <p>Atendimento de segunda a sábado, das ${STUDIO_CONFIG.hours.start} às ${STUDIO_CONFIG.hours.end}.</p>
+          <button class="btn" onclick="setTab('services')">Ver serviços</button>
         </div>
       `;
-    }
-
-    function toggleServiceCalc(id) {
-      if (state.selectedServiceIds.includes(id)) {
-        state.selectedServiceIds = state.selectedServiceIds.filter(item => item !== id);
-      } else {
-        state.selectedServiceIds.push(id);
-      }
-      render();
-    }
-
-    function clearCalc() {
-      state.selectedServiceIds = [];
-      render();
-    }
-
-    function startEditService(id) {
-      state.editingServiceId = id;
-      render();
-    }
-
-    function cancelEditService() {
-      state.editingServiceId = null;
-      render();
-    }
-
-    function saveEditedService(event, id) {
-      event.preventDefault();
-      const name = document.getElementById(`edit-name-${id}`).value.trim();
-      const durationMin = Number(document.getElementById(`edit-duration-${id}`).value);
-      const price = Number(document.getElementById(`edit-price-${id}`).value);
-      if (!name || durationMin <= 0 || price < 0) return;
-
-      studioData.services = studioData.services.map(s =>
-        s.id === id ? { ...s, name, durationMin, price } : s
-      );
-      state.editingServiceId = null;
-      saveData();
-      render();
-    }
-
-    function addService(event) {
-      event.preventDefault();
-      const name = document.getElementById("new-service-name").value.trim();
-      const durationMin = Number(document.getElementById("new-service-duration").value);
-      const price = Number(document.getElementById("new-service-price").value);
-      if (!name || durationMin <= 0 || price < 0) return;
-
-      const id = `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`;
-      studioData.services.push({ id, name, durationMin, price });
-      saveData();
-      render();
-    }
-
-    function deleteService(id) {
-      studioData.services = studioData.services.filter(s => s.id !== id);
-      state.selectedServiceIds = state.selectedServiceIds.filter(item => item !== id);
-      if (state.editingServiceId === id) state.editingServiceId = null;
-      saveData();
-      render();
     }
 
     function servicesView() {
-      const selected = studioData.services.filter(s => state.selectedServiceIds.includes(s.id));
-      const totalPrice = selected.reduce((acc, s) => acc + Number(s.price || 0), 0);
-      const totalDuration = selected.reduce((acc, s) => acc + Number(s.durationMin || 0), 0);
-
       return `
         <div class="card">
-          <h2>Calculadora rápida</h2>
-          <p class="muted">Marque os serviços para ver o total em dinheiro e tempo estimado.</p>
-          ${
-            studioData.services.length
-              ? studioData.services.map(s => `
-                <div class="calc-item">
-                  <label>
-                    <input
-                      type="checkbox"
-                      ${state.selectedServiceIds.includes(s.id) ? "checked" : ""}
-                      onchange="toggleServiceCalc('${s.id}')"
-                    />
-                    <span><strong>${s.name}</strong> <span class="muted">(${s.durationMin} min)</span></span>
-                  </label>
-                  <strong>R$ ${Number(s.price).toFixed(2)}</strong>
-                </div>
-              `).join("")
-              : `<p class="muted">Nenhum serviço cadastrado ainda.</p>`
-          }
-          <div class="summary-box">
-            <p style="margin: 0 0 6px;"><strong>Total selecionado:</strong> R$ ${totalPrice.toFixed(2)}</p>
-            <p style="margin: 0;"><strong>Tempo total:</strong> ${totalDuration} min</p>
-            ${selected.length ? `<div class="row-actions"><button class="btn btn-secondary" onclick="clearCalc()">Limpar seleção</button></div>` : ""}
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>Tabela de serviços</h2>
+          <h2>Serviços disponíveis</h2>
           <div class="grid">
-            ${studioData.services.map(s => {
-              if (state.editingServiceId === s.id) {
-                return `
-                  <form class="card" onsubmit="saveEditedService(event, '${s.id}')">
-                    <label>Nome</label>
-                    <input id="edit-name-${s.id}" type="text" value="${s.name}" required />
-                    <label>Duração (min)</label>
-                    <input id="edit-duration-${s.id}" type="number" min="1" value="${s.durationMin}" required />
-                    <label>Valor (R$)</label>
-                    <input id="edit-price-${s.id}" type="number" min="0" step="0.01" value="${s.price}" required />
-                    <div class="row-actions">
-                      <button class="btn" type="submit">Salvar</button>
-                      <button class="btn btn-secondary" type="button" onclick="cancelEditService()">Cancelar</button>
-                    </div>
-                  </form>
-                `;
-              }
-
-              return `
-                <div class="card">
-                  <h3>${s.name}</h3>
-                  <p>Duração: ${s.durationMin} min</p>
-                  <p><strong>R$ ${Number(s.price).toFixed(2)}</strong></p>
-                  <div class="row-actions">
-                    <button class="btn btn-secondary" onclick="startEditService('${s.id}')">Editar</button>
-                    <button class="btn btn-danger" onclick="deleteService('${s.id}')">Excluir</button>
-                  </div>
-                </div>
-              `;
-            }).join("")}
+            ${STUDIO_CONFIG.services.map(s => `
+              <div class="card">
+                <h3>${s.name}</h3>
+                <p>Duração: ${s.durationMin} min</p>
+                <p><strong>R$ ${s.price.toFixed(2)}</strong></p>
+              </div>
+            `).join("")}
           </div>
-        </div>
-
-        <div class="card">
-          <h2>Adicionar novo serviço</h2>
-          <form onsubmit="addService(event)">
-            <label for="new-service-name">Nome do serviço</label>
-            <input id="new-service-name" type="text" required placeholder="Ex.: Brow Lamination" />
-
-            <label for="new-service-duration">Duração (em minutos)</label>
-            <input id="new-service-duration" type="number" min="1" required placeholder="Ex.: 50" />
-
-            <label for="new-service-price">Valor (R$)</label>
-            <input id="new-service-price" type="number" min="0" step="0.01" required placeholder="Ex.: 95.00" />
-
-            <button class="btn" type="submit">Adicionar serviço</button>
-          </form>
-        </div>
-      `;
-    }
-
-    function addNote(event) {
-      event.preventDefault();
-      const input = document.getElementById("note-text");
-      const text = input ? input.value.trim() : "";
-      if (!text) return;
-
-      studioData.notes.unshift({
-        id: Date.now(),
-        text,
-        author: state.user || "Interno",
-        done: false
-      });
-      saveData();
-      render();
-    }
-
-    function toggleNote(id) {
-      studioData.notes = studioData.notes.map(n =>
-        n.id === id ? { ...n, done: !n.done } : n
-      );
-      saveData();
-      render();
-    }
-
-    function deleteNote(id) {
-      studioData.notes = studioData.notes.filter(n => n.id !== id);
-      saveData();
-      render();
-    }
-
-    function notesView() {
-      return `
-        <div class="card">
-          <h2>Recados internos</h2>
-          <p class="muted">Use para lembretes rápidos entre vocês (compras, ajustes de preço, avisos).</p>
-          <form onsubmit="addNote(event)">
-            <label for="note-text">Novo recado</label>
-            <input id="note-text" type="text" required placeholder="Ex.: Repor cola de cílios e escovinhas" />
-            <button class="btn" type="submit">Salvar recado</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h3>Lista de recados</h3>
-          ${
-            studioData.notes.length
-              ? studioData.notes.map(n => `
-                <div class="note-item">
-                  <div>
-                    <div class="${n.done ? "note-done" : ""}"><strong>${n.text}</strong></div>
-                    <div class="muted">Adicionado por: ${n.author}</div>
-                  </div>
-                  <div class="row-actions" style="margin: 0;">
-                    <button class="btn btn-secondary" onclick="toggleNote(${n.id})">${n.done ? "Reabrir" : "Concluir"}</button>
-                    <button class="btn btn-danger" onclick="deleteNote(${n.id})">Apagar</button>
-                  </div>
-                </div>
-              `).join("")
-              : `<p class="muted">Nenhum recado registrado no momento.</p>`
-          }
         </div>
       `;
     }
@@ -428,18 +142,18 @@
         return `
           <div class="card">
             <h2>Sessão iniciada</h2>
-            <p>Você está identificado como <strong>${state.user}</strong>.</p>
-            <button class="btn" onclick="logout()">Trocar / Sair</button>
+            <p>Está autenticado como <strong>${state.user}</strong>.</p>
+            <button class="btn" onclick="logout()">Sair</button>
           </div>
         `;
       }
 
       return `
         <div class="card">
-          <h2>Identificação rápida</h2>
+          <h2>Entrar</h2>
           <form onsubmit="handleLogin(event)">
-            <label for="client-name">Seu nome</label>
-            <input id="client-name" type="text" required placeholder="Ex.: Priscila ou Iuri" />
+            <label for="client-name">Nome ou e-mail</label>
+            <input id="client-name" type="text" required placeholder="Digite o seu nome ou e-mail" />
             <button class="btn" type="submit">Continuar</button>
           </form>
         </div>
@@ -460,22 +174,12 @@
       setTab("login");
     }
 
-    function resetDefaults() {
-      studioData = structuredClone(DEFAULT_DATA);
-      state.selectedServiceIds = [];
-      state.editingServiceId = null;
-      saveData();
-      render();
-    }
-
     function render() {
       renderNav();
       const app = document.getElementById("app");
 
       if (state.activeTab === "services") {
         app.innerHTML = servicesView();
-      } else if (state.activeTab === "notes") {
-        app.innerHTML = notesView();
       } else if (state.activeTab === "login") {
         app.innerHTML = loginView();
       } else {
