@@ -242,7 +242,23 @@ function agExtra(){
   const lw=estoque().filter(i=>i.q<=i.m);
   if(lw.length)h+=`<div class="card"><h3>📦 Repor em breve</h3><small class="low">${lw.map(i=>esc(i.n)).join(', ')}</small></div>`;
  }
+ h+=`<button class="b" style="margin:12px 0 0" onclick="hlOpen=!hlOpen;render()">${hlOpen?'Fechar horários livres':'💬 Mandar horários livres'}</button>`;
+ if(hlOpen)h+=`<div class="card"><h3>Horários livres para mandar</h3><small>Serviço</small><select id="hs">${svo(hl.s)}</select><small>Quantos dias com vaga</small><select id="hn">${[3,5,7].map(n=>`<option ${n===hl.n?'selected':''}>${n}</option>`).join('')}</select><button class="b" onclick="genHL()">Gerar mensagem</button>${hl.txt?`<textarea id="ht" rows="8">${esc(hl.txt)}</textarea><p class="m" id="er2"></p><div class="acts"><button onclick="copyHL()">Copiar</button><button onclick="openHL()">Abrir no WhatsApp</button></div>`:''}</div>`;
  return h}
+let hlOpen=false,hl={s:0,n:5,txt:''};
+const fh=h=>{const p=h.split(':');return (+p[0])+'h'+(p[1]==='00'?'':p[1])};
+function genHL(){
+ const s=+V('hs')||(S.svc[0]&&S.svc[0].id),n=+V('hn')||5,dur=sv(s).d,t=today(),now=new Date().getHours()*60+new Date().getMinutes(),out=[];
+ hl.s=s;hl.n=n;let day=t,g=0;
+ while(out.length<n&&g++<40){
+  if(!offDay(day)){const sl=[];for(let m=mins(S.cfg.a);m+dur<=mins(S.cfg.f);m+=30){if(day===t&&m<=now)continue;const h=hm(m);if(!clash(day,h,dur))sl.push(h)}
+   if(sl.length){const pk=sl.length<=4?sl:[0,1,2,3].map(i=>sl[Math.round(i*(sl.length-1)/3)]);out.push(DOW[new Date(day+'T12:00:00').getDay()]+' '+fd(day).slice(0,5)+': '+[...new Set(pk)].map(fh).join(', '))}}
+  day=addD(day,1)}
+ hl.txt=out.length?`Oi! Tenho estes horários para ${sv(s).n} (${sv(s).d} min):\n\n${out.join('\n')}\n\nQual fica melhor para você? 💛`:'Não encontrei horários livres nesse período. Tente mais dias.';
+ render()}
+function copyHL(){const x=$('#ht'),ok=()=>{$('#er2').textContent='Mensagem copiada.'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x.value).then(ok);else{x.select();document.execCommand('copy');ok()}}
+function openHL(){window.open('https://wa.me/?text='+encodeURIComponent($('#ht').value),'_blank')}
+function thanks(a){const c=cl(a.c),s=sv(a.s),u=waU(c.t,`Obrigada pela visita, ${nome1(c.n)}! 💛 Foi um prazer cuidar do seu olhar.${s.c?'\n\nCuidados: '+s.c:''}${s.r>0?'\n\nO retorno ideal é em cerca de '+s.r+' dias. Quando quiser, é só me chamar para marcar!':''}`);return u?`<div class="acts"><a href="${u}" target="_blank" rel="noopener">💛 Agradecer e avisar os cuidados</a></div>`:''}
 function metaCard(te){const m=+S.cfg.meta||0,p=m>0?Math.min(100,te/m*100):0;
  return `<div class="card"><h3>Meta do mês</h3>${m>0?`<div class="row"><span>${R(te)} de ${R(m)}</span><small>${Math.round(te/m*100)}%</small></div><div class="goal"><div style="width:${p}%"></div></div><small>${te>=m?'Meta batida! 🎉':'Faltam '+R(m-te)}</small>`:'<p class="m">Defina uma meta em Ajustes para acompanhar aqui.</p>'}<button class="b" onclick="window.print()">🖨️ Imprimir relatório do mês</button></div>`}
 function resched(id){const a=S.ap.find(x=>x.id===id),d=V('rd_'+id),h=V('rh_'+id);if(!d||!h)return err('Escolha a nova data e o horário.');if(clash(d,h,sv(a.s).d,id))return err('Esse horário bate com outro atendimento.');a.d=d;a.t=h;rsk=null;date=d;save();render()}
@@ -310,7 +326,7 @@ const l=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),prev=l.fi
  ${l.map(a=>{const s=sv(a.s),c=cl(a.c),u=waU(c.t,`Olá, ${c.n}! Confirmando seu horário de ${s.n} em ${fd(a.d)} às ${a.t} no ${S.cfg.n}. Pode confirmar? 💛`);
  return `<div class="card"><div class="row"><div><b>${a.t}</b> – ${hm(mins(a.t)+s.d)} · ${esc(c.n)}<br><small>${esc(s.n)} · ${R(a.v??s.p)}${a.pg?' · '+a.pg:''}</small></div><span class="tag ${a.st}">${a.st}</span></div>
  ${a.st==='agendado'?(rsk===a.id?`<div class="g3" style="grid-template-columns:1fr 1fr"><input id="rd_${a.id}" type="date" value="${a.d}"><input id="rh_${a.id}" type="time" value="${a.t}"></div><p class="m" id="er"></p><div class="acts"><button onclick="resched(${a.id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===a.id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${a.id},'concluido','${p}')">${p}</button>`).join('')}</div>`:
- `<div class="acts">${u?`<a href="${u}" target="_blank" rel="noopener">💬 Confirmar</a>`:''}<button onclick="ask=${a.id};render()">✓ Concluir</button><button onclick="rsk=${a.id};render()">↻ Remarcar</button><button class="g" onclick="setSt(${a.id},'cancelado')">Cancelar</button></div>`):''}</div>`}).join('')||'<p class="m">Nenhum horário neste dia.</p>'}
+ `<div class="acts">${u?`<a href="${u}" target="_blank" rel="noopener">💬 Confirmar</a>`:''}<button onclick="ask=${a.id};render()">✓ Concluir</button><button onclick="rsk=${a.id};render()">↻ Remarcar</button><button class="g" onclick="setSt(${a.id},'cancelado')">Cancelar</button></div>`):(a.st==='concluido'?thanks(a):'')}</div>`}).join('')||'<p class="m">Nenhum horário neste dia.</p>'}
  <div class="card"><h3>Novo horário</h3>
  <input id="an" list="cls" placeholder="Nome da cliente"><datalist id="cls">${S.cli.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
  <input id="at" type="tel" placeholder="Telefone com DDD (opcional)">
@@ -328,7 +344,7 @@ cli(){
 srv(){
  return `<h2>Serviços</h2><p class="m">Toque num campo para editar. “Chamar de volta” avisa quando passar esse número de dias desde o último atendimento (0 desliga).</p>
  ${S.svc.map(s=>`<div class="card"><div class="row"><input value="${esc(s.n)}" onchange="us(${s.id},'n',this.value)"><button class="x" onclick="del('svc',${s.id})">✕</button></div>
- <div class="g3"><label>Preço R$<input type="number" value="${s.p}" onchange="us(${s.id},'p',+this.value)"></label><label>Minutos<input type="number" value="${s.d}" onchange="us(${s.id},'d',+this.value)"></label><label>Chamar de volta (dias)<input type="number" value="${s.r}" onchange="us(${s.id},'r',+this.value)"></label></div></div>`).join('')}
+ <div class="g3"><label>Preço R$<input type="number" value="${s.p}" onchange="us(${s.id},'p',+this.value)"></label><label>Minutos<input type="number" value="${s.d}" onchange="us(${s.id},'d',+this.value)"></label><label>Chamar de volta (dias)<input type="number" value="${s.r}" onchange="us(${s.id},'r',+this.value)"></label></div><small>Cuidados depois do atendimento (vão na mensagem de agradecimento)</small><textarea rows="2" placeholder="Ex.: evitar molhar a região nas primeiras horas" onchange="us(${s.id},'c',this.value)">${esc(s.c||'')}</textarea></div>`).join('')}
  <div class="card"><h3>Novo serviço</h3><input id="sn" placeholder="Nome"><div class="g3"><input id="sp" type="number" placeholder="Preço"><input id="sd" type="number" placeholder="Minutos"><input id="sr" type="number" placeholder="Dias"></div><button class="b" onclick="addSv()">Adicionar serviço</button></div>`},
 fin(){
  const t=today(),from={d:t,s:addD(t,-6),m:t.slice(0,7)+'-01'}[per],inP=d=>d>=from&&d<=t,
