@@ -236,7 +236,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
 // Página das clientes em um único arquivo. Ela conversa com a agenda do estúdio por este
 // endereço; os dados (clientes, valores) ficam protegidos lá e nunca chegam a esta página.
-const API = "https://project--67b6bc28-e3b9-4bea-a06b-77539a7f6d8e.lovable.app/api/public/studio";
+const SB_URL = "https://pwplkdfwmtxkgowbrngt.supabase.co";
+const SB_KEY = "sb_publishable_DVUtkYQ136qKJ_v7IORaZg_YHP66mDu";
 const MAX_DAYS_AHEAD = 90;
 
 const $ = (id) => document.getElementById(id);
@@ -249,14 +250,138 @@ const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x
 const digitsOf = (p) => { let d = p.replace(/\D/g, ""); if (d.length > 11 && d.startsWith("55")) d = d.slice(2); return d; };
 const validPhone = (p) => { const d = digitsOf(p); return d.length >= 10 && d.length <= 11; };
 
-async function api(action, data) {
-  const r = await fetch(API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(Object.assign({ action }, data)),
-  });
-  if (!r.ok) throw new Error("api " + r.status);
-  return r.json();
+const STUDIO_CFG = {
+  name: "Priscila Almeida Studios",
+  ready: true,
+  open: "08:00",
+  close: "19:00",
+  services: [
+    { id: 1, n: "Design personalizado", p: 45, d: 40 },
+    { id: 2, n: "Design com henna", p: 55, d: 50 },
+    { id: 3, n: "Design com tintura", p: 60, d: 50 },
+    { id: 4, n: "Brow Lamination", p: 100, d: 60 },
+    { id: 5, n: "Lash Lifting", p: 100, d: 60 },
+    { id: 6, n: "Micropigmentação", p: 350, d: 150 },
+    { id: 7, n: "Retoque com 30 a 90 dias", p: 100, d: 60 },
+    { id: 8, n: "Manutenção com 3 meses", p: 150, d: 90 },
+    { id: 9, n: "Manutenção com 6 meses", p: 200, d: 90 },
+    { id: 10, n: "Manutenção com 8 meses", p: 250, d: 90 }
+  ]
+};
+
+const SB_HEADERS = {
+  "apikey": SB_KEY,
+  "Authorization": "Bearer " + SB_KEY,
+  "Content-Type": "application/json"
+};
+
+function toMin(t) {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+function fromMin(m) {
+  return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+}
+function todayLocal() {
+  const now = new Date();
+  return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+}
+
+async function api(action, data = {}) {
+  if (action === "info") {
+    return {
+      name: STUDIO_CFG.name,
+      ready: STUDIO_CFG.ready,
+      open: STUDIO_CFG.open,
+      close: STUDIO_CFG.close,
+      today: todayLocal(),
+      services: STUDIO_CFG.services
+    };
+  }
+
+  if (action === "slots") {
+    const svc = STUDIO_CFG.services.find(s => s.id === Number(data.serviceId)) || STUDIO_CFG.services[0];
+    const r = await fetch(`${SB_URL}/rest/v1/public_bookings?booking_date=eq.${data.date}&status=eq.confirmed&select=booking_time,duration_min`, { headers: SB_HEADERS });
+    if (!r.ok) throw new Error("slots " + r.status);
+    const booked = await r.json();
+
+    const startMin = toMin(STUDIO_CFG.open);
+    const endMin = toMin(STUDIO_CFG.close);
+    const step = 30;
+    const now = new Date();
+    const isToday = data.date === todayLocal();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    const slots = [];
+    for (let t = startMin; t + svc.d <= endMin; t += step) {
+      const timeStr = fromMin(t);
+      const past = isToday && t <= nowMin + 15;
+      const busy = booked.some(b => {
+        const bStart = toMin(b.booking_time);
+        const bEnd = bStart + (b.duration_min || 60);
+        return t < bEnd && (t + svc.d) > bStart;
+      });
+      slots.push({ time: timeStr, ok: !past && !busy });
+    }
+    return { slots };
+  }
+
+  if (action === "book") {
+    const svc = STUDIO_CFG.services.find(s => s.id === Number(data.serviceId));
+    if (!svc) return { ok: false, error: "Serviço inválido." };
+
+    const check = await api("slots", { date: data.date, serviceId: svc.id });
+    const slot = (check.slots || []).find(s => s.time === data.time);
+    if (!slot || !slot.ok) return { ok: false, error: "Esse horário acabou de ser ocupado. Escolha outro." };
+
+    const payload = {
+      service_id: svc.id,
+      service_name: svc.n,
+      booking_date: data.date,
+      booking_time: data.time,
+      duration_min: svc.d,
+      client_name: data.name.trim(),
+      client_phone: digitsOf(data.phone),
+      status: "confirmed"
+    };
+
+    const r = await fetch(`${SB_URL}/rest/v1/public_bookings`, {
+      method: "POST",
+      headers: { ...SB_HEADERS, "Prefer": "return=representation" },
+      body: JSON.stringify(payload)
+    });
+    if (!r.ok) return { ok: false, error: "Erro ao salvar agendamento." };
+    const [row] = await r.json();
+    return {
+      ok: true,
+      booking: { id: row.id, service: row.service_name, d: row.booking_date, t: row.booking_time }
+    };
+  }
+
+  if (action === "mine") {
+    const phone = digitsOf(data.phone);
+    const r = await fetch(`${SB_URL}/rest/v1/public_bookings?client_phone=eq.${phone}&status=eq.confirmed&order=booking_date.asc,booking_time.asc`, { headers: SB_HEADERS });
+    if (!r.ok) throw new Error("mine " + r.status);
+    const rows = await r.json();
+    return {
+      bookings: rows.map(b => ({ id: b.id, service: b.service_name, d: b.booking_date, t: b.booking_time }))
+    };
+  }
+
+  if (action === "cancel") {
+    const phone = digitsOf(data.phone);
+    const r = await fetch(`${SB_URL}/rest/v1/public_bookings?id=eq.${Number(data.id)}&client_phone=eq.${phone}`, {
+      method: "PATCH",
+      headers: { ...SB_HEADERS, "Prefer": "return=representation" },
+      body: JSON.stringify({ status: "cancelled" })
+    });
+    if (!r.ok) return { ok: false, error: "Erro ao cancelar." };
+    const rows = await r.json();
+    if (!rows.length) return { ok: false, error: "Agendamento não encontrado para esse telefone." };
+    return { ok: true };
+  }
+
+  throw new Error("Ação desconhecida: " + action);
 }
 
 let time = null;      // horário escolhido
