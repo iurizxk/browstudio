@@ -264,9 +264,9 @@ const offDay=d=>(S.cfg.off||[0]).includes(new Date(d+'T12:00:00').getDay());
 const nome1=n=>String(n).split(' ')[0];
 const estoque=()=>(S.est=S.est||[]);
 let rsk=null;
-const MAIN=['ag','reg','cli','fin','mais'];
+const MAIN=['mes','reg','cli','fin','mais'];
 const LBL={ag:'Agenda',reg:'Registrar',cli:'Clientes',fin:'Financeiro',mais:'Mais',srv:'Serviços',mes:'Resumo do mês',gas:'Gastos',est:'Estoque',cfg:'Ajustes'};
-const ICON={ag:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+const ICON={mes:'<svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><rect x="7" y="11" width="2.5" height="5"/><rect x="11.5" y="8" width="2.5" height="8"/><rect x="16" y="13" width="2.5" height="3"/></svg>',
  reg:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>',
  cli:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5.2a3.4 3.4 0 010 6.6M18.5 14.8c1.7.7 2.7 2.4 3 5.2"/></svg>',
  fin:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
@@ -305,7 +305,7 @@ function resched(id){const a=S.ap.find(x=>x.id===id),d=V('rd_'+id),h=V('rh_'+id)
 function stk(id,n){const i=estoque().find(x=>x.id===id);i.q=Math.max(0,i.q+n);save();render()}
 function addEst(){const n=V('en2');if(!n)return err('Informe o nome do material.');estoque().push({id:nid(),n,q:+V('eq')||0,m:+V('em')||0,u:V('eu')});save();render()}
 function tgDia(i){const o=S.cfg.off||[0];S.cfg.off=o.includes(i)?o.filter(x=>x!==i):[...o,i];save();render()}
-let tab='ag',date=today(),per='d',B={d:today()},ask=null,q='',mo=today().slice(0,7),pieMode='cat';
+let tab='mes',date=today(),per='d',B={d:today()},ask=null,q='',mo=today().slice(0,7),pieMode='cat';
 const TABS={ag:'📅 Agenda',reg:'✍️ Registrar',cli:'👩 Clientes',srv:'💆 Serviços',fin:'💰 Financeiro',mes:'📊 Mês',gas:'🧾 Gastos',est:'📦 Estoque',cfg:'⚙️ Ajustes'};
 const svo=sel=>S.svc.map(x=>`<option value="${x.id}" ${x.id==sel?'selected':''}>${esc(x.n)} · ${R(x.p)}</option>`).join('');
 
@@ -399,7 +399,7 @@ fin(){
  <div class="card"><h3>Serviços mais feitos</h3>${Object.entries(top).sort((a,b)=>b[1][0]-a[1][0]).slice(0,5).map(([id,[n,v]])=>`<div class="row"><span>${esc(sv(id).n)}</span><small>${n}× · ${R(v)} · ${Math.round(v/(tot||1)*100)}%</small></div>`).join('')||'<p class="m">Ainda sem atendimentos concluídos.</p>'}</div>
  <div class="card"><h3>Despesas</h3>${ex.map(e=>`<div class="row"><span>${esc(e.n)}<br><small>${fd(e.d)}</small></span><span>${R(e.v)} <button class="x" onclick="del('ex',${e.id})">✕</button></span></div>`).join('')}
  <p class="m">Para lançar uma compra nova, use a aba Gastos.</p></div>`},
-mais(){return `<h2>Mais</h2><div class="list">${['srv','mes','gas','est','cfg'].map(k=>`<button onclick="tab='${k}';render();window.scrollTo(0,0)"><span>${LBL[k]}</span><span>›</span></button>`).join('')}</div>`},
+mais(){return `<h2>Mais</h2><div class="list">${['srv','ag','gas','est','cfg'].map(k=>`<button onclick="tab='${k}';render();window.scrollTo(0,0)"><span>${LBL[k]}</span><span>›</span></button>`).join('')}</div>`},
 est(){const l=estoque();return `<h2>Estoque</h2><p class="m">Materiais do dia a dia. Quando chega no mínimo, avisa em vermelho e lembra na Agenda.</p>
  ${l.map(i=>`<div class="card row"><div><b>${esc(i.n)}</b><br><small class="${i.q<=i.m?'low':''}">${i.q} ${esc(i.u||'un')} · mínimo ${i.m}${i.q<=i.m?' · repor!':''}</small></div><div class="stp"><button onclick="stk(${i.id},-1)">−</button><b>${i.q}</b><button onclick="stk(${i.id},1)">+</button><button class="x" onclick="del('est',${i.id})">✕</button></div></div>`).join('')||'<p class="m">Nada cadastrado ainda. Comece por henna, linha e cera.</p>'}
  <div class="card"><h3>Novo material</h3><input id="en2" placeholder="Ex.: henna castanha"><div class="g3"><input id="eq" type="number" placeholder="Quantidade"><input id="em" type="number" placeholder="Mínimo"><input id="eu" placeholder="Unidade"></div><p class="m" id="er"></p><button class="b" onclick="addEst()">Adicionar material</button></div>`},
