@@ -210,7 +210,7 @@ async function logout(){
  try{localStorage.removeItem(CK())}catch(e){}
  user=null;loaded=false;syncSt='';S=DEF();render();
 }
-const loginView=()=>`<div class="card" style="max-width:440px;margin:16px auto"><p style="margin:0 0 6px"><a class="m" href="#">← Voltar ao site das clientes</a></p><div class="chips"><button class="${authMode==='login'?'on':''}" onclick="authMode='login';render()">Entrar</button><button class="${authMode==='signup'?'on':''}" onclick="authMode='signup';render()">Criar conta</button></div>
+const loginView=()=>`<div class="card" style="max-width:440px;margin:16px auto"><div class="chips"><button class="${authMode==='login'?'on':''}" onclick="authMode='login';render()">Entrar</button><button class="${authMode==='signup'?'on':''}" onclick="authMode='signup';render()">Criar conta</button></div>
  ${authMode==='signup'?'<small>Nome do estúdio (opcional)</small><input id="lg_n" maxlength="60" placeholder="Ex.: Priscila Almeida Studios">':''}
  <small>E-mail</small><input id="lg_e" type="email" autocomplete="username">
  <small>Senha${authMode==='signup'?' (mínimo 6 caracteres)':''}</small><input id="lg_p" type="password" autocomplete="${authMode==='signup'?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')${authMode==='signup'?'signup()':'login()'}">
