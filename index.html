@@ -5,6 +5,10 @@
 <title>Priscila Almeida Studios</title>
 <meta name="claude:search" content="Sistema de gestão e agendamento para design de sobrancelhas e cílios. Tem agenda com confirmação por WhatsApp, clientes com anotações e aniversários, lista de retornos, serviços com preços, financeiro com lucro, despesas e formas de pagamento, tela para a cliente agendar e backup. Visual claro em branco, rosa e salmão, com a logo do estúdio.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdebe6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Priscila Studios">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap">
 <!-- Biblioteca de login incluída para não depender do CDN. -->
 <script>
@@ -80,6 +84,13 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:20px 16px 26px}
 header .hr{margin-left:auto;text-align:right}
 .sy{font-size:11px;color:var(--mut);margin-bottom:4px}
 .btn-out{background:var(--card);color:var(--acx);border:1px solid var(--bd);border-radius:999px;padding:5px 14px;font-size:12px;font-weight:600}
+.goal{height:10px;background:var(--bd);border-radius:6px;margin:6px 0}.goal div{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ac2),var(--ac))}
+.next{background:linear-gradient(135deg,var(--ac2),var(--card));border-left:4px solid var(--ac)}
+.vip{font-size:11px;padding:2px 8px;border-radius:10px;background:#fbe9c8;color:#8a5b00;margin-left:6px;font-weight:500}
+.low{color:var(--no);font-weight:600}
+.stp{display:flex;align-items:center;gap:6px}.stp button:not(.x){width:36px;height:36px;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--acx);font-size:20px}
+.dias{display:flex;gap:4px;margin:6px 0 10px}.dias button{flex:1;padding:9px 0;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}.dias button.on{background:var(--ac);color:var(--on);font-weight:600;border-color:transparent}
+@media print{nav,header .hr,button,footer{display:none!important}body{background:#fff;color:#000}.card,.kpi div{box-shadow:none}}
 </style>
 </head>
 <body>
@@ -209,14 +220,37 @@ function pieChart(items){
  });
  return `<div class="pie-wrap"><svg class="pie-svg" viewBox="0 0 146 146" aria-label="Gráfico de pizza">${slices.map(s=>s.el).join('')}</svg><div class="pie-leg">${slices.map(s=>`<div class="row" style="margin:5px 0"><span style="display:flex;align-items:center"><i class="pie-dot" style="background:${s.col}"></i>${esc(s.nome)}</span><small>${R(s.v)} · ${s.pct}%</small></div>`).join('')}</div></div>`;
 }
+const DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const offDay=d=>(S.cfg.off||[0]).includes(new Date(d+'T12:00:00').getDay());
+const nome1=n=>String(n).split(' ')[0];
+const estoque=()=>(S.est=S.est||[]);
+let rsk=null;
+function agExtra(){
+ const t=today(),now=hm(new Date().getHours()*60+new Date().getMinutes());let h='';
+ if(offDay(date))h+='<p class="m">🌿 Dia de folga: você marcou este dia como sem atendimento.</p>';
+ if(date===t){
+  const nx=S.ap.filter(a=>a.d===t&&a.st==='agendado'&&a.t>=now).sort((a,b)=>a.t.localeCompare(b.t))[0];
+  if(nx)h+=`<div class="card next"><small>Próxima cliente</small><div><b>${nx.t}</b> · ${esc(cl(nx.c).n)}<br><small>${esc(sv(nx.s).n)}</small></div></div>`;
+  const tm=S.ap.filter(a=>a.d===addD(t,1)&&a.st==='agendado').sort((a,b)=>a.t.localeCompare(b.t));
+  if(tm.length)h+=`<div class="card"><h3>Amanhã: ${tm.length} cliente(s)</h3>${tm.map(a=>{const c=cl(a.c),u=waU(c.t,`Olá, ${nome1(c.n)}! Passando para lembrar do seu horário de ${sv(a.s).n} amanhã, ${fd(a.d)}, às ${a.t}, no ${S.cfg.n}. Posso confirmar? 💛`);return `<div class="row"><span><b>${a.t}</b> ${esc(c.n)}</span>${u?`<a class="wa" href="${u}" target="_blank" rel="noopener">💬 Lembrar</a>`:'<small>sem telefone</small>'}</div>`}).join('<hr>')}</div>`;
+  const lw=estoque().filter(i=>i.q<=i.m);
+  if(lw.length)h+=`<div class="card"><h3>📦 Repor em breve</h3><small class="low">${lw.map(i=>esc(i.n)).join(', ')}</small></div>`;
+ }
+ return h}
+function metaCard(te){const m=+S.cfg.meta||0,p=m>0?Math.min(100,te/m*100):0;
+ return `<div class="card"><h3>Meta do mês</h3>${m>0?`<div class="row"><span>${R(te)} de ${R(m)}</span><small>${Math.round(te/m*100)}%</small></div><div class="goal"><div style="width:${p}%"></div></div><small>${te>=m?'Meta batida! 🎉':'Faltam '+R(m-te)}</small>`:'<p class="m">Defina uma meta em Ajustes para acompanhar aqui.</p>'}<button class="b" onclick="window.print()">🖨️ Imprimir relatório do mês</button></div>`}
+function resched(id){const a=S.ap.find(x=>x.id===id),d=V('rd_'+id),h=V('rh_'+id);if(!d||!h)return err('Escolha a nova data e o horário.');if(clash(d,h,sv(a.s).d,id))return err('Esse horário bate com outro atendimento.');a.d=d;a.t=h;rsk=null;date=d;save();render()}
+function stk(id,n){const i=estoque().find(x=>x.id===id);i.q=Math.max(0,i.q+n);save();render()}
+function addEst(){const n=V('en2');if(!n)return err('Informe o nome do material.');estoque().push({id:nid(),n,q:+V('eq')||0,m:+V('em')||0,u:V('eu')});save();render()}
+function tgDia(i){const o=S.cfg.off||[0];S.cfg.off=o.includes(i)?o.filter(x=>x!==i):[...o,i];save();render()}
 let tab='ag',date=today(),per='d',B={d:today()},ask=null,q='',mo=today().slice(0,7),pieMode='cat';
-const TABS={ag:'📅 Agenda',reg:'✍️ Registrar',cli:'👩 Clientes',srv:'💆 Serviços',fin:'💰 Financeiro',mes:'📊 Mês',gas:'🧾 Gastos',bk:'🔗 Cliente agenda',cfg:'⚙️ Ajustes'};
+const TABS={ag:'📅 Agenda',reg:'✍️ Registrar',cli:'👩 Clientes',srv:'💆 Serviços',fin:'💰 Financeiro',mes:'📊 Mês',gas:'🧾 Gastos',est:'📦 Estoque',bk:'🔗 Cliente agenda',cfg:'⚙️ Ajustes'};
 const svo=sel=>S.svc.map(x=>`<option value="${x.id}" ${x.id==sel?'selected':''}>${esc(x.n)} · ${R(x.p)}</option>`).join('');
 
 function cliList(){
  return S.cli.filter(c=>c.n.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.n.localeCompare(b.n)).map(c=>{
  const v=S.ap.filter(a=>a.c==c.id&&a.st==='concluido'),last=v.map(a=>a.d).sort().pop(),u=waU(c.t,`Olá, ${c.n}!`);
- return `<div class="card"><div class="row"><b>${esc(c.n)}</b><small>${v.length} visitas · ${R(sum(v))}</small></div>
+ return `<div class="card"><div class="row"><b>${esc(c.n)}${v.length>=5?'<span class="vip">⭐ VIP</span>':''}</b><small>${v.length} visitas · ${R(sum(v))}</small></div>
  <small>${last?'Última visita '+fd(last):'Sem visitas concluídas'} ${u?`· <a class="wa" href="${u}" target="_blank" rel="noopener">WhatsApp</a>`:''}</small>
  <input type="tel" value="${esc(c.t||'')}" placeholder="Telefone" onchange="upd(${c.id},'t',this.value)">
  <input value="${esc(c.o||'')}" placeholder="Anotações (ex.: pele sensível, prefere arco natural)" onchange="upd(${c.id},'o',this.value)">
@@ -253,6 +287,7 @@ mes(){
  activeList=mode==='svc'?svcItems:(mode==='cli'?cliItems:catList);
  return `<h2>Resumo do mês</h2>${mnav()}
  <div class="kpi" style="margin-top:8px"><div><b style="color:var(--ok)">${R(te)}</b><small>Entrou</small></div><div><b style="color:var(--no)">${R(ts)}</b><small>Saiu</small></div><div><b>${R(saldo)}</b><small>Saldo · Margem ${margem}</small></div></div>
+ ${metaCard(te)}
  <div class="card"><h3>Pizza por serviço, cliente ou categoria</h3>
  <div class="chips"><button class="${mode==='svc'?'on':''}" onclick="pieMode='svc';render()">Por serviço</button><button class="${mode==='cli'?'on':''}" onclick="pieMode='cli';render()">Por cliente</button><button class="${mode==='cat'?'on':''}" onclick="pieMode='cat';render()">Gastos</button></div>
  ${pieChart(activeList)}</div>
@@ -264,12 +299,12 @@ mes(){
  <div class="card"><h3>Entrou por forma de pagamento</h3>${PG.map(p=>`<div class="row"><span>${p}</span><small>${R(sum(e.filter(a=>a.pg===p)))}</small></div>`).join('')}</div>`},
 ag: function(){
 const l=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),prev=l.filter(a=>a.st!=='cancelado').reduce((s,a)=>s+(a.v??sv(a.s).p),0);
- return `<h2>Agenda</h2><div class="row"><button class="ic" onclick="mv(-1)">‹</button><input type="date" value="${date}" onchange="date=this.value;render()"><button class="ic" onclick="mv(1)">›</button></div>
+ return `<h2>Agenda</h2><div class="row"><button class="ic" onclick="mv(-1)">‹</button><input type="date" value="${date}" onchange="date=this.value;render()"><button class="ic" onclick="mv(1)">›</button></div>${agExtra()}
  <div class="kpi" style="margin:12px 0"><div><b>${l.filter(a=>a.st!=='cancelado').length}</b><small>Atendimentos</small></div><div><b>${R(prev)}</b><small>Previsto</small></div><div><b>${R(sum(l.filter(a=>a.st==='concluido')))}</b><small>Recebido</small></div></div>
  ${l.map(a=>{const s=sv(a.s),c=cl(a.c),u=waU(c.t,`Olá, ${c.n}! Confirmando seu horário de ${s.n} em ${fd(a.d)} às ${a.t} no ${S.cfg.n}. Pode confirmar? 💛`);
  return `<div class="card"><div class="row"><div><b>${a.t}</b> – ${hm(mins(a.t)+s.d)} · ${esc(c.n)}<br><small>${esc(s.n)} · ${R(a.v??s.p)}${a.pg?' · '+a.pg:''}</small></div><span class="tag ${a.st}">${a.st}</span></div>
- ${a.st==='agendado'?(ask===a.id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${a.id},'concluido','${p}')">${p}</button>`).join('')}</div>`:
- `<div class="acts">${u?`<a href="${u}" target="_blank" rel="noopener">💬 Confirmar</a>`:''}<button onclick="ask=${a.id};render()">✓ Concluir</button><button class="g" onclick="setSt(${a.id},'cancelado')">Cancelar</button></div>`):''}</div>`}).join('')||'<p class="m">Nenhum horário neste dia.</p>'}
+ ${a.st==='agendado'?(rsk===a.id?`<div class="g3" style="grid-template-columns:1fr 1fr"><input id="rd_${a.id}" type="date" value="${a.d}"><input id="rh_${a.id}" type="time" value="${a.t}"></div><p class="m" id="er"></p><div class="acts"><button onclick="resched(${a.id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===a.id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${a.id},'concluido','${p}')">${p}</button>`).join('')}</div>`:
+ `<div class="acts">${u?`<a href="${u}" target="_blank" rel="noopener">💬 Confirmar</a>`:''}<button onclick="ask=${a.id};render()">✓ Concluir</button><button onclick="rsk=${a.id};render()">↻ Remarcar</button><button class="g" onclick="setSt(${a.id},'cancelado')">Cancelar</button></div>`):''}</div>`}).join('')||'<p class="m">Nenhum horário neste dia.</p>'}
  <div class="card"><h3>Novo horário</h3>
  <input id="an" list="cls" placeholder="Nome da cliente"><datalist id="cls">${S.cli.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
  <input id="at" type="tel" placeholder="Telefone com DDD (opcional)">
@@ -305,16 +340,20 @@ fin(){
 bk(){
  if(B.ok)return `<h2>Horário confirmado ✓</h2><div class="card">${esc(B.ok)}</div><button class="b" onclick="B={d:today()};render()">Novo agendamento</button>`;
  const s=B.s||S.svc[0]?.id,d=B.d,dur=sv(s).d,now=new Date().getHours()*60+new Date().getMinutes(),sl=[];
- for(let m=mins(S.cfg.a);m+dur<=mins(S.cfg.f);m+=30){const h=hm(m);sl.push(`<button class="${B.t===h?'on':''}" ${clash(d,h,dur)||(d===today()&&m<=now)?'disabled':''} onclick="B.t='${h}';render()">${h}</button>`)}
+ for(let m=mins(S.cfg.a);!offDay(d)&&m+dur<=mins(S.cfg.f);m+=30){const h=hm(m);sl.push(`<button class="${B.t===h?'on':''}" ${clash(d,h,dur)||(d===today()&&m<=now)?'disabled':''} onclick="B.t='${h}';render()">${h}</button>`)}
  return `<h2>Agendar horário</h2><p class="m">Esta é a tela que a cliente vê.</p><div class="card">
  <small>Serviço</small><select onchange="B.s=+this.value;B.t=null;render()">${svo(s)}</select>
  <small>Dia</small><input type="date" min="${today()}" value="${d}" onchange="B.d=this.value;B.t=null;render()">
  <div class="slots">${sl.join('')||'<small>Sem horários neste dia.</small>'}</div>
  <input placeholder="Seu nome" value="${esc(B.n||'')}" oninput="B.n=this.value"><input type="tel" placeholder="Seu telefone com DDD" value="${esc(B.f||'')}" oninput="B.f=this.value">
  <p class="m" id="er"></p><button class="b" onclick="confirmBk(${s})">Confirmar</button></div>`},
+est(){const l=estoque();return `<h2>Estoque</h2><p class="m">Materiais do dia a dia. Quando chega no mínimo, avisa em vermelho e lembra na Agenda.</p>
+ ${l.map(i=>`<div class="card row"><div><b>${esc(i.n)}</b><br><small class="${i.q<=i.m?'low':''}">${i.q} ${esc(i.u||'un')} · mínimo ${i.m}${i.q<=i.m?' · repor!':''}</small></div><div class="stp"><button onclick="stk(${i.id},-1)">−</button><b>${i.q}</b><button onclick="stk(${i.id},1)">+</button><button class="x" onclick="del('est',${i.id})">✕</button></div></div>`).join('')||'<p class="m">Nada cadastrado ainda. Comece por henna, linha e cera.</p>'}
+ <div class="card"><h3>Novo material</h3><input id="en2" placeholder="Ex.: henna castanha"><div class="g3"><input id="eq" type="number" placeholder="Quantidade"><input id="em" type="number" placeholder="Mínimo"><input id="eu" placeholder="Unidade"></div><p class="m" id="er"></p><button class="b" onclick="addEst()">Adicionar material</button></div>`},
 cfg(){
  return `<h2>Ajustes</h2><div class="card"><h3>Estúdio</h3><small>Nome</small><input value="${esc(S.cfg.n)}" onchange="S.cfg.n=this.value.trim()||'Priscila Almeida Studios';save();render()">
  <div class="g3"><label>Abre<input type="time" value="${S.cfg.a}" onchange="S.cfg.a=this.value;save()"></label><label>Fecha<input type="time" value="${S.cfg.f}" onchange="S.cfg.f=this.value;save()"></label></div></div>
+ <div class="card"><h3>Rotina</h3><small>Dias em que você não atende</small><div class="dias">${DOW.map((n,i)=>`<button class="${(S.cfg.off||[0]).includes(i)?'on':''}" onclick="tgDia(${i})">${n}</button>`).join('')}</div><small>Meta de faturamento por mês (R$)</small><input type="number" value="${S.cfg.meta||''}" placeholder="Ex.: 4000" onchange="S.cfg.meta=+this.value||0;save()"></div>
  ${legacyOk()?`<div class="card"><h3>Dados antigos deste aparelho</h3><p class="m">Encontrei atendimentos salvos aqui antes do login. Quer trazer para esta conta?</p><button class="b" onclick="importLegacy()">Importar</button></div>`:''}
     <div class="card"><h3>Backup</h3><p class="m">Seus dados já ficam salvos na conta, mas vale guardar uma cópia extra. Toque em “Gerar backup”, copie o texto e guarde (por exemplo, mandando para você mesma no WhatsApp). Para restaurar, cole o texto aqui e toque em “Restaurar”.</p>
  <textarea id="bkp" rows="5"></textarea><button class="b" onclick="$('#bkp').value=JSON.stringify(S)">Gerar backup</button><button class="b" onclick="restore()">Restaurar</button><p class="m" id="er"></p></div>`}
