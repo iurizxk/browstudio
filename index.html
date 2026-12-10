@@ -1,412 +1,330 @@
-import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priscila Almeida Studios — Agende seu horário</title>
+<meta name="description" content="Design de sobrancelhas e cílios. Veja os serviços, escolha um horário livre e agende ou cancele online.">
+<meta property="og:title" content="Priscila Almeida Studios — Agende seu horário">
+<meta property="og:description" content="Design de sobrancelhas e cílios. Veja os serviços, escolha um horário livre e agende ou cancele online.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#fcf8f6">
+<link rel="icon" type="image/png" href="data:image/png;base64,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eF8QBB/p7u6+8+wz/9I9e/bm9993758feuih4+6/775t9tv/wJXr1v22UqnwrlTqfQAuBLBm2bJfVCoVeb9lGVsT4n3lcvlnw8PDL4ZheF0Yhh/KZrO333333bcsWfKNkZGRD1ar1f72J307G9j86P99658vve++T86df/51d55//v2rVq36fKVS4T09Pf8yPDz8s+vWrXty6NDh72/WW3/+27/++b7zz7/++ksu+d2s2bN3feXVV5e1v+p7Tz31/378k5+8c1Z/f218fPy10dHRFxcKhR211l/N5XL3xHH8xWKx6A4NDd1Rr9f5+OTkO+666647TjnllGvWrVv35Vqt9tvW96+1/v73f/93TzzxxD8vX778+O7u7utKpVKz/a+U8o/tdvuK1atXvyCVStXHx8c/vGbNmq8PDg729/T0/OzmL3/5z0899dSLd9xxR92yrO2az/jHf/zHH++///7vv+GGG77W19f3s3Xr1t2+YMGCT6fT6Y/UarX13q8O1k3w/fDDD3/m3HPP/fvll1/++qJFi7548cUX37ty5coXV6pV+7zzzrv2lFNOGYuiSNfr9Z/GcfxP3d3dj7/++uu3dHd3/3RwcLCv9V1+66233nnGGWdc8corrxy/4YYbrnn44Yd/u2TJkj9Uq1Wf8fyz9tprr+uPO+64H46Ojr590aJF47Nmzbr0jDPOePqZZ575x1VXXfX7MAyvazT2j8Mw3NHzPHl46dKlNxx55JF/7O7u/rVpmv9YqVT4tGnTPlWr1Z70fX/a1KlTf//EE0/89Jlnnjn+8ssvf+jRRx+9rVQqvTQzM/OxUqn011wu924AuGzGjBlvfuCBB35y/PHH/+ySSy754fnnn3/d4sWL/26a5q+7urpe1lr/6KyzztppxowZ/63n+1/Ydvv/z5w5c8aSJUs+e/HFF7/y4IMPvqxarX68v7//p6Zp/n14ePjGMAyv37p169dOOOGE3122bNn7v/Od7/zq2GOPrff393/VNM1/qtfre02ZMqW/Wq3+/vLLL799wYIFn7nzzjtv/eEPf3jp7bff/oOzzz772rPPPvu/9t///nfMnTv33b29vc8PDg5+4Ytf/OKvzz777N/ef//9vznrrLNu/+lPf/q7MAw/sGnTpm+eccYZV1x55ZVvveaaax5///vf/5+LLrrI/u53v3t9rVb7w+OPP/7/Fi9e/NnR0dHPzJ49+xdHH330Lz/60Y/+7oYbbnj3Nddcc8fPf/7zW2bPnv378fHx013X/ftzzz3322eeeebvjznmmC8vXLjwsz/5yU8+e95559133nnn3f6Vr3zlj6tWrfpUpVJ5b2dn5ztqtdo1Bx100NfOO++8319//fX3nHfeeTefcsopPzz66KO/8IMf/OBXp59++t0XXnjh3Z/73Oe+eNJJJ/3w2GOPrS5evPg98+bNe/PJJ5/8o6uvvvq73d3dT7/11lv//cILL7zt+OOP//kDDzzwt+OOOw4HHHDA577//e//7KSTTvr28ccff/dPf/rTDy5cuPBRz/O+ccYZZ9xz/fXX333eeefdds4559x+yimnnHnmmWfcdddd9w+nnnrqDVdffbW94IILPn/iiSde+qMf/egX55577k3HHnvss6+88spnXnnllTfefvvt9w2//fbbf/rBD37ww5NPPrl23HHH3XTSSSe9/ZJLLvmbaZr/tGPHjh1OO+20m6688so3Xn311fdceuml9//gBz/4wYknnnjtZZdd9pXFixd/4fTTT7/7wgsvvPvCCy+8+9prr/36SSed9M1TTz319g8//PDvjjnmmJtPOeWUn5566ql3f+5zn/vyiSeeyP785z//5XHHHXfT17/+9e+efvrpd19wwQX3nX766Xece+65tz/00EPXX3311Q9++ctfvvuSSy657+qrr77n5JNPPve00067+6KLLrr38ssvv/8LX/jC3Ycccsi3zjnnnG8efvjh3z7rrLPuuf766+954IEHfn/66afffckll/zgi1/84l1nnnmm+a1vfes73//+93990EEH/euVV175zJlnnnnbtdde+83ly5cf/8tf/vLXxx9//Lc+8YlP3HjBBRfc//3vf//7F1100U0XXnjhbWefffbd3/jGN75z4YUX3n3BBRfc+9WvfvWec8899/b3v//9d33hC1+4+5RTTvnx2Wef/Y1jjz32a2efffY93/72t792/PHH//zCCy+890tf+tId55xzzrdOP/30u88///z7vve97914xRVX3P/AAw/88ZJLLvm7Cy644N4vf/nLd5555pl3n3/++fc+/vjjv37CCSe8+6KLLvrrIYcc8s2zzjrrnh/96Ef/+LGPfeyWp5566vVHHnnkT771rW996/LLL7/3zDPPvOdaa6399n/8x3/c8sADD/zhsMMOu/qEE0745ZlnnnnbOeec863Pfe5zXzvuuOP+97Of/exXZ5555r0nn3zyD4888shbvve97934la985Y6zzz77nhNOOOGd3//+9797ySWX/Pj888+/98ILL7z72muvvf+MM864/fLLL7/3l7/85W+OPfbYm88+++xvnnXWWfeec8453/rud7/7tW9961vfP++88+476qijvn7aaafd/cgjj/zh4Ycf/u2PfvSjf7z44ot/c+yxx9789a9//brjjz/+5xdeeOHdl1122T2f+9znvnzOOefcftppp91z6aWX3vfLX/7yd+9///vffeyxx35zyy23fP+44477/gUXXHDf2Wef/Y2jjz76a2efffa3zjzzzLt/+ctf/ubSSy+95xvf+MY3Pv3pT9/y5S9/+Y4LL7zwb/vuu++3vve979140kknfev000+/+7zzzrv3vPPOu/esW7fu5sMPP/y7F1988e+uu+66+84///z7L7744nuuuOKK+88///z7L7vssnu++tWv3nP22Wff/fWvf/27J5988g+POeaYb55//vn3XHjhhfd+6Utfuvv000+/+/LLL7/vmmuuue/KK6+8/8wzz7z7xBNPvPTUU0+9/fbbb7/n0EMPvfrwww//7kUXXfTtl1566fWnnnrqDSeeeOK3zz///PvOO++8e88///z7Lr/88vu+8Y1vfOemm276wZlnnnnbV7/61XtOP/30u88+++xvnnfeeff+5Cc/+fUJJ5zw7eOOOw4HHnjgt66//vq7v/zlL9/53ve+d+NnPvOZW773ve/d+N3vfvf73/3ud79/6qmn3nDssce+8/bbb7/nyCOP/Onxxx9/8wknnPB3559//n0XXXTRfT/60Y9+ccIJJ3zrG9/4xtfPO++8e08//fR7fv7zn/86mUz+22Qy+a9UKvU+27Yf8Dxve2ttvV5vdnd3P9bd3f2Ptm0/8NZbb73/0KFD33355Ze//tRTT73h4MGD3x0cHOxfu3bt42EY3tjd3f3/1Wq1P+zatWvXw4cPf/fNN998/+uvv/67p5122s233377LWefffY9V1555f233nrrPV/5ylfuufLKK+8/9dRTbzjppJO+de65595+2WWX3feZz3zmhq9//evfvfjii3975ZVX3nvllVfef+WVV95/9tlnt3z729/+2mc/+9mvHX/88d8644wz7jnllFN+ePLJJ3/7qKOOurq/v//nQ0NDvz/66KO/duyxx958/PHH/+zSSy+9/8wzz7z7uOOOu/nYY4+9+eSTT77h9ttvv+fUU0+94eKLL/7tiSee+O2TTjrp2yeffPK3jz/++JtPP/30uy+//PL7Lr744t9eeOGFd59xxhl3X3DBBfe+733ve78//vjjv37SSSd9+4ILL7z32muvvf+ss86695RTT73hi1/84l1nn332N//7v//79pNPPvnG66677p5zzjnnG4888sgfnHnmmd8///zz7z333HPvv/zyy+87/fTT7/7ud7/7w5NOOunbxx9//M0nn3zyt08//fS7zj///Pt+9KMf/eKYY4752qmnnnrD0Ucf/bVjjz32a0cddRQuvfTSH+2+++5ff+aZZ/66tbX1F83NzT9duHDhZw8//PBvf+ITn/jE/vvv/9Vzzz332+9///vf/+Y3v/m9v/zLv/xbpVL55Z577vnVlStXvviZz3zmhksuueSHGxsbv7d06dLPX3HFFfd+85vf/N4f//jHl37yk5/8+qtf/eq3XnnllXdfd9119/zud7/7w5NOOunbxx577M2nn376XSeeeOK3Pv3pT9/y3e9+9/u/93u/93vnn3/+veeee+69P/vZz351/PHHf/uUU0754Xe/+93vXXrppfede+65t3/qU5/63oUXXnjvF77whbu+8Y1vfOemm276wdlnn333WWeddffZZ5997xlnnHHP5z73ua8dc8wxXz/uuef+7tRTT/3Bqaeels/n3+fb9j+lUqn3tre3/7PneU9MnTr1o9PT09/q6ur60fr1629/6aWX3njmmWf+1ve///1vnn766Xc/8cQTv/X1r3/9u5/4xCd+7/jjj//5qaee9v+x9x7wddTlefd9z1l608t79xQkkN477yUQQoCgSA0BAQkQEEFAV+kICNKBKCBIF8UUEaQYCEiv0nt37333ve/t/b5375nz8z7f72+W7z77nHPuOed592c+871zzjnnd+69994P/vKXvzzt/PPPf+BXv/rVuz73uc99+bzzzrv3vPPOu/esWbPm9vvvv/+7559//n0333zz/Q8++OBvfvWrX73rO9/5zn3/+q//evdZZ511zwUXXHDvP/7xj+/8/Oc/f+8555zzrdNOO+2e//qv//q3j33sY7c899xzvz3ppJPu/sIXvvDlc889997Pf/7z955xxhl3f/GLX7zr+9///ve+9rWvfe273/3u97/5zW9+77zzzrv3vPPOu/fMM8+8+/zzz7/3bW9721e/+tWv3n3GGWfcccEFF9xz0UUX3fOpT33qez/84Q9//oMf/OCnn/70p7/3/ve//9MnnXTS3V/60pe+dO6559573nnn3fuTn/zkXe9973s//cpXvvKlc889997Pf/7z95599tl3n3322fe++93v/vSUU0756Ve/+tV7Pv/5z997/vnn33vWWWed/bGPfeyWp5566vVnnHHG3V/+8pfv+vKXv3zXpz/96e/9+te/fvfnP//5ez/96U9/753vfOe7P//5z9/7pS996Uuf+MQnfv+YY4752ve///3vf/SjH/3o9NNPv/uDH/zgxz/0oQ99+tOf/vS3TjnllO988Ytf/PJnPvOZW7797W9/77Of/eyX3//+97/3ta997Wuf//zn7/nyl79812c+85nv/fKXv3zXZz/72a/97Gc/+7Vzzz333jPPPPPeb33rW9/7zne+891vfetb3/ved7/73e9973vf+/73vve973/ve9/74Ac/+OFXv/rVu7/4xS/e84UvfOFLX//61+/+whf+78c+9rFbfvGLX7zrzDPPvPfCCy+890tf+tKXPve5z335xBNPvPvCCy+894tf/OIXTz311Bu+853vfO/cc8+999RTT73h+9///ve+/vWv3/O1r33ta9/61re+941vfOO7X/va1772la985Stf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV3/+3/67n33ve9//8pe/fO8NN9zwtc9+9rNf/9znPve1z33uc1+76aabbrn33nu/+YUvffnbX/nKV7785S9/7ctf/vLdX//61+/5whe+8JWvfOUrX//61+/5zne+853vfOc73/3ud7/3/e9///vf//73v//973//+9///ve///3vf//73//f//733//+97///e///3vf//73v//973//+9///ve///3vf//973//+9///ve///3v//973//+9///f/L/BQB//++mY/v7AAAAAElFTkSuQmCC">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fcf8f6;--fg:#36262a;--card:#fff;--primary:#a9655c;--muted:#f6e8e4;--muted-fg:#756461;--danger:#ae453d;--danger-bg:#f7eceb;--border:#e8ddd9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Jost",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:36rem;margin:0 auto;padding:0 1rem}
+header{display:flex;align-items:center;gap:.75rem;padding-top:1.5rem}
+header img{width:52px;height:52px;flex-shrink:0}
+header div{min-width:0}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;margin:0}
+h1{font-size:1.875rem;line-height:1;font-weight:600}
+h2{font-size:1.5rem;line-height:1.3;font-weight:600}
+h2.big{font-size:1.875rem;font-weight:500}
+.tag{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;color:var(--muted-fg);margin:0}
+main{padding-top:1.25rem;padding-bottom:1.25rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:1.25rem;padding:1rem;margin-bottom:1rem}
+.m{color:var(--muted-fg);font-size:.875rem;margin:.25rem 0 0}
+.err{color:var(--danger);font-size:.875rem;margin:.5rem 0 0}
+.err:empty{display:none}
+label{display:block;color:var(--muted-fg);font-size:.875rem;margin-top:.75rem}
+input,select,button{font:inherit;color:inherit}
+.field{display:block;width:100%;margin-top:.25rem;padding:.75rem;border:1px solid var(--border);border-radius:.75rem;background:var(--card);color:var(--fg);font-size:1rem}
+.field:focus{outline:2px solid var(--primary);outline-offset:1px}
+.field+.field{margin-top:.75rem}
+button{cursor:pointer;border:0}
+button:disabled{opacity:.5;cursor:default}
+.primary{display:block;width:100%;margin-top:.75rem;padding:.75rem 1rem;border-radius:.75rem;background:var(--primary);color:#fff;font-weight:500}
+.danger{padding:.5rem .75rem;border-radius:.5rem;background:var(--danger-bg);color:var(--danger);font-size:.875rem;font-weight:500;flex-shrink:0}
+.danger.wide{display:block;width:100%;margin-top:.5rem;padding:.75rem}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.25rem 0 .75rem}
+.slots button{padding:.625rem 0;border:1px solid var(--border);border-radius:.75rem;background:var(--card)}
+.slots button:disabled{opacity:.3;text-decoration:line-through}
+.slots button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:500}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;margin-top:.75rem}
+.row .field{margin-top:0}
+.row>button{padding:0 1rem;border-radius:.75rem;background:var(--muted);font-weight:500}
+ul{list-style:none;margin:.5rem 0 0;padding:0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.75rem;padding:.75rem 0;border-top:1px solid var(--border)}
+li:first-child{border-top:0}
+li>div{min-width:0}
+.b{font-weight:500}
+footer{text-align:center;font-size:.75rem;padding-bottom:2.5rem}
+footer a{color:var(--muted-fg)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <img src="data:image/png;base64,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eF8QBB/p7u6+8+wz/9I9e/bm9993758feuih4+6/775t9tv/wJXr1v22UqnwrlTqfQAuBLBm2bJfVCoVeb9lGVsT4n3lcvlnw8PDL4ZheF0Yhh/KZrO333333bcsWfKNkZGRD1ar1f72J307G9j86P99658vve++T86df/51d55//v2rVq36fKVS4T09Pf8yPDz8s+vWrXty6NDh72/WW3/+27/++b7zz7/++ksu+d2s2bN3feXVV5e1v+p7Tz31/378k5+8c1Z/f218fPy10dHRFxcKhR211l/N5XL3xHH8xWKx6A4NDd1Rr9f5+OTkO+666647TjnllGvWrVv35Vqt9tvW96+1/v73f/93TzzxxD8vX778+O7u7utKpVKz/a+U8o/tdvuK1atXvyCVStXHx8c/vGbNmq8PDg729/T0/OzmL3/5z0899dSLd9xxR92yrO2az/jHf/zHH++///7vv+GGG77W19f3s3Xr1t2+YMGCT6fT6Y/UarX13q8O1k3w/fDDD3/m3HPP/fvll1/++qJFi7548cUX37ty5coXV6pV+7zzzrv2lFNOGYuiSNfr9Z/GcfxP3d3dj7/++uu3dHd3/3RwcLCv9V1+66233nnGGWdc8corrxy/4YYbrnn44Yd/u2TJkj9Uq1Wf8fyz9tprr+uPO+64H46Ojr590aJF47Nmzbr0jDPOePqZZ575x1VXXfX7MAyvazT2j8Mw3NHzPHl46dKlNxx55JF/7O7u/rVpmv9YqVT4tGnTPlWr1Z70fX/a1KlTf//EE0/89Jlnnjn+8ssvf+jRRx+9rVQqvTQzM/OxUqn011wu924AuGzGjBlvfuCBB35y/PHH/+ySSy754fnnn3/d4sWL/26a5q+7urpe1lr/6KyzztppxowZ/63n+1/Ydvv/z5w5c8aSJUs+e/HFF7/y4IMPvqxarX68v7//p6Zp/n14ePjGMAyv37p169dOOOGE3122bNn7v/Od7/zq2GOPrff393/VNM1/qtfre02ZMqW/Wq3+/vLLL799wYIFn7nzzjtv/eEPf3jp7bff/oOzzz772rPPPvu/9t///nfMnTv33b29vc8PDg5+4Ytf/OKvzz777N/ef//9vznrrLNu/+lPf/q7MAw/sGnTpm+eccYZV1x55ZVvveaaax5///vf/5+LLrrI/u53v3t9rVb7w+OPP/7/Fi9e/NnR0dHPzJ49+xdHH330Lz/60Y/+7oYbbnj3Nddcc8fPf/7zW2bPnv378fHx013X/ftzzz3322eeeebvjznmmC8vXLjwsz/5yU8+e95559133nnn3f6Vr3zlj6tWrfpUpVJ5b2dn5ztqtdo1Bx100NfOO++8319//fX3nHfeeTefcsopPzz66KO/8IMf/OBXp59++t0XXnjh3Z/73Oe+eNJJJ/3w2GOPrS5evPg98+bNe/PJJ5/8o6uvvvq73d3dT7/11lv//cILL7zt+OOP//kDDzzwt+OOOw4HHHDA577//e//7KSTTvr28ccff/dPf/rTDy5cuPBRz/O+ccYZZ9xz/fXX333eeefdds4559x+yimnnHnmmWfcdddd9w+nnnrqDVdffbW94IILPn/iiSde+qMf/egX55577k3HHnvss6+88spnXnnllTfefvvt9w2//fbbf/rBD37ww5NPPrl23HHH3XTSSSe9/ZJLLvmbaZr/tGPHjh1OO+20m6688so3Xn311fdceuml9//gBz/4wYknnnjtZZdd9pXFixd/4fTTT7/7wgsvvPvCCy+8+9prr/36SSed9M1TTz319g8//PDvjjnmmJtPOeWUn5566ql3f+5zn/vyiSeeyP785z//5XHHHXfT17/+9e+efvrpd19wwQX3nX766Xece+65tz/00EPXX3311Q9++ctfvvuSSy657+qrr77n5JNPPve00067+6KLLrr38ssvv/8LX/jC3Ycccsi3zjnnnG8efvjh3z7rrLPuuf766+954IEHfn/66afffckll/zgi1/84l1nnnmm+a1vfes73//+93990EEH/euVV175zJlnnnnbtdde+83ly5cf/8tf/vLXxx9//Lc+8YlP3HjBBRfc//3vf//7F1100U0XXnjhbWefffbd3/jGN75z4YUX3n3BBRfc+9WvfvWec8899/b3v//9d33hC1+4+5RTTvnx2Wef/Y1jjz32a2efffY93/72t792/PHH//zCCy+890tf+tId55xzzrdOP/30u88///z7vve97914xRVX3P/AAw/88ZJLLvm7Cy644N4vf/nLd5555pl3n3/++fc+/vjjv37CCSe8+6KLLvrrIYcc8s2zzjrrnh/96Ef/+LGPfeyWp5566vVHHnnkT771rW996/LLL7/3zDPPvOdaa6399n/8x3/c8sADD/zhsMMOu/qEE0745ZlnnnnbOeec863Pfe5zXzvuuOP+97Of/exXZ5555r0nn3zyD4888shbvve97934la985Y6zzz77nhNOOOGd3//+9797ySWX/Pj888+/98ILL7z72muvvf+MM864/fLLL7/3l7/85W+OPfbYm88+++xvnnXWWfeec8453/rud7/7tW9961vfP++88+476qijvn7aaafd/cgjj/zh4Ycf/u2PfvSjf7z44ot/c+yxx9789a9//brjjz/+5xdeeOHdl1122T2f+9znvnzOOefcftppp91z6aWX3vfLX/7yd+9///vffeyxx35zyy23fP+44477/gUXXHDf2Wef/Y2jjz76a2efffa3zjzzzLt/+ctf/ubSSy+95xvf+MY3Pv3pT9/y5S9/+Y4LL7zwb/vuu++3vve979140kknfev000+/+7zzzrv3vPPOu/esW7fu5sMPP/y7F1988e+uu+66+84///z7L7744nuuuOKK+88///z7L7vssnu++tWv3nP22Wff/fWvf/27J5988g+POeaYb55//vn3XHjhhfd+6Utfuvv000+/+/LLL7/vmmuuue/KK6+8/8wzz7z7xBNPvPTUU0+9/fbbb7/n0EMPvfrwww//7kUXXfTtl1566fWnnnrqDSeeeOK3zz///PvOO++8e88///z7Lr/88vu+8Y1vfOemm276wZlnnnnbV7/61XtOP/30u88+++xvnnfeeff+5Cc/+fUJJ5zw7eOOOw4HHnjgt66//vq7v/zlL9/53ve+d+NnPvOZW773ve/d+N3vfvf73/3ud79/6qmn3nDssce+8/bbb7/nyCOP/Onxxx9/8wknnPB3559//n0XXXTRfT/60Y9+ccIJJ3zrG9/4xtfPO++8e08//fR7fv7zn/86mUz+22Qy+a9UKvU+27Yf8Dxve2ttvV5vdnd3P9bd3f2Ptm0/8NZbb73/0KFD33355Ze//tRTT73h4MGD3x0cHOxfu3bt42EY3tjd3f3/1Wq1P+zatWvXw4cPf/fNN998/+uvv/67p5122s233377LWefffY9V1555f233nrrPV/5ylfuufLKK+8/9dRTbzjppJO+de65595+2WWX3feZz3zmhq9//evfvfjii3975ZVX3nvllVfef+WVV95/9tlnt3z729/+2mc/+9mvHX/88d8644wz7jnllFN+ePLJJ3/7qKOOurq/v//nQ0NDvz/66KO/duyxx958/PHH/+zSSy+9/8wzz7z7uOOOu/nYY4+9+eSTT77h9ttvv+fUU0+94eKLL/7tiSee+O2TTjrp2yeffPK3jz/++JtPP/30uy+//PL7Lr744t9eeOGFd59xxhl3X3DBBfe+733ve78//vjjv37SSSd9+4ILL7z32muvvf+ss86695RTT73hi1/84l1nn332N//7v//79pNPPvnG66677p5zzjnnG4888sgfnHnmmd8///zz7z333HPvv/zyy+87/fTT7/7ud7/7w5NOOunbxx9//M0nn3zyt08//fS7zj///Pt+9KMf/eKYY4752qmnnnrD0Ucf/bVjjz32a0cddRQuvfTSH+2+++5ff+aZZ/66tbX1F83NzT9duHDhZw8//PBvf+ITn/jE/vvv/9Vzzz332+9///vf/+Y3v/m9v/zLv/xbpVL55Z577vnVlStXvviZz3zmhksuueSHGxsbv7d06dLPX3HFFfd+85vf/N4f//jHl37yk5/8+qtf/eq3XnnllXdfd9119/zud7/7w5NOOunbxx577M2nn376XSeeeOK3Pv3pT9/y3e9+9/u/93u/93vnn3/+veeee+69P/vZz351/PHHf/uUU0754Xe/+93vXXrppfede+65t3/qU5/63oUXXnjvF77whbu+8Y1vfOemm276wdlnn333WWeddffZZ5997xlnnHHP5z73ua8dc8wxXz/uuef+7tRTT/3Bqaeels/n3+fb9j+lUqn3tre3/7PneU9MnTr1o9PT09/q6ur60fr1629/6aWX3njmmWf+1ve///1vnn766Xc/8cQTv/X1r3/9u5/4xCd+7/jjj//5qaee9v+x9x7wddTlefd9z1l608t79xQkkN477yUQQoCgSA0BAQkQEEFAV+kICNKBKCBIF8UUEaQYCEiv0nt37333ve/t/b5375nz8z7f72+W7z77nHPuOed592c+871zzjnnd+69994P/vKXvzzt/PPPf+BXv/rVuz73uc99+bzzzrv3vPPOu/esWbPm9vvvv/+7559//n0333zz/Q8++OBvfvWrX73rO9/5zn3/+q//evdZZ511zwUXXHDvP/7xj+/8/Oc/f+8555zzrdNOO+2e//qv//q3j33sY7c899xzvz3ppJPu/sIXvvDlc889997Pf/7z955xxhl3f/GLX7zr+9///ve+9rWvfe273/3u97/5zW9+77zzzrv3vPPOu/fMM8+8+/zzz7/3bW9721e/+tWv3n3GGWfcccEFF9xz0UUX3fOpT33qez/84Q9//oMf/OCnn/70p7/3/ve//9MnnXTS3V/60pe+dO6559573nnn3fuTn/zkXe9973s//cpXvvKlc889997Pf/7z95599tl3n3322fe++93v/vSUU0756Ve/+tV7Pv/5z997/vnn33vWWWed/bGPfeyWp5566vVnnHHG3V/+8pfv+vKXv3zXpz/96e/9+te/fvfnP//5ez/96U9/753vfOe7P//5z9/7pS996Uuf+MQnfv+YY4752ve///3vf/SjH/3o9NNPv/uDH/zgxz/0oQ99+tOf/vS3TjnllO988Ytf/PJnPvOZW7797W9/77Of/eyX3//+97/3ta997Wuf//zn7/nyl79812c+85nv/fKXv3zXZz/72a/97Gc/+7Vzzz333jPPPPPeb33rW9/7zne+891vfetb3/ved7/73e9973vf+/73vve973/ve9/74Ac/+OFXv/rVu7/4xS/e84UvfOFLX//61+/+whf+78c+9rFbfvGLX7zrzDPPvPfCCy+890tf+tKXPve5z335xBNPvPvCCy+894tf/OIXTz311Bu+853vfO/cc8+999RTT73h+9///ve+/vWv3/O1r33ta9/61re+941vfOO7X/va1772la985Stf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV7/61a9+9atf/epXv/rVr371q1/96le/+tWvfvWrX/3qV3/+3/67n33ve9//8pe/fO8NN9zwtc9+9rNf/9znPve1z33uc1+76aabbrn33nu/+YUvffnbX/nKV7785S9/7ctf/vLdX//61+/5whe+8JWvfOUrX//61+/5zne+853vfOc73/3ud7/3/e9///vf//73v//973//+9///ve///3vf//73//f//733//+97///e///3vf//73v//973//+9///ve///3vf//973//+9///ve///3v//973//+9///f/L/BQB//++mY/v7AAAAAElFTkSuQmCC" alt="" width="52" height="52">
+  <div>
+    <h1 id="studio-name">Priscila Almeida Studios</h1>
+    <p class="tag">Deixe o seu olhar falar bem de você</p>
+  </div>
+</header>
 
-import { MAX_DAYS_AHEAD, addDays, normalizePhone } from "@/lib/booking";
-import { bookSlot, cancelBooking, getMyBookings, getSlots, getStudioInfo } from "@/lib/studio.functions";
+<main class="wrap">
+  <section class="card" id="loading"><p style="margin:0">Carregando a agenda…</p></section>
 
-const studioQuery = queryOptions({ queryKey: ["studio"], queryFn: () => getStudioInfo() });
+  <section class="card" id="failed" hidden>
+    <p style="margin:0">Não consegui carregar a agenda. Confira a internet e tente de novo.</p>
+    <button class="primary" id="retry">Tentar de novo</button>
+  </section>
 
-const TITLE = "Priscila Almeida Studios — Agende seu horário";
-const DESCRIPTION =
-  "Design de sobrancelhas e cílios. Veja os serviços, escolha um horário livre e agende ou cancele online.";
+  <section class="card" id="soon" hidden>
+    <h2>Agenda em breve</h2>
+    <p class="m" style="font-size:1rem">O agendamento online ainda está sendo preparado. Volte em breve!</p>
+  </section>
 
-export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(studioQuery),
-  head: () => ({
-    meta: [
-      { title: TITLE },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: TITLE },
-      { property: "og:description", content: DESCRIPTION },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: ClientPage,
-  errorComponent: PageError,
-  notFoundComponent: () => <Shell name="Priscila Almeida Studios">Página não encontrada.</Shell>,
+  <div id="ready" hidden>
+    <section class="card" id="book-form">
+      <h2 class="big">Agendar horário</h2>
+      <label>Serviço
+        <select class="field" id="service"></select>
+      </label>
+      <label>Dia
+        <input class="field" type="date" id="date">
+      </label>
+      <p class="m" style="margin-top:.75rem" id="slots-title"></p>
+      <div id="slots"></div>
+      <input class="field" id="name" placeholder="Seu nome" aria-label="Seu nome" autocomplete="name" maxlength="80">
+      <input class="field" id="phone" type="tel" placeholder="Seu telefone com DDD" aria-label="Seu telefone com DDD" autocomplete="tel" maxlength="30">
+      <p class="err" id="book-error"></p>
+      <button class="primary" id="book-btn">Confirmar agendamento</button>
+    </section>
+
+    <section class="card" id="book-done" hidden>
+      <h2 class="big" id="done-title"></h2>
+      <p style="margin:.5rem 0 0" id="done-text"></p>
+      <p class="m" style="margin-top:.5rem" id="done-hint">Se precisar cancelar, use o mesmo telefone em “Meus horários”.</p>
+      <p class="err" id="done-error"></p>
+      <button class="primary" style="margin-top:1rem" id="done-again">Agendar outro horário</button>
+      <button class="danger wide" id="done-cancel">Cancelar este agendamento</button>
+    </section>
+
+    <section class="card">
+      <h2>Meus horários</h2>
+      <p class="m">Digite o telefone usado no agendamento para ver ou cancelar seus horários.</p>
+      <div class="row">
+        <input class="field" id="mine-phone" type="tel" placeholder="Telefone com DDD" aria-label="Telefone usado no agendamento" maxlength="30">
+        <button id="mine-btn">Ver</button>
+      </div>
+      <p class="err" id="mine-error"></p>
+      <div id="mine-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>Serviços</h2>
+      <ul id="services"></ul>
+      <p class="m" style="margin-top:.5rem" id="hours"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap"><a href="painel.html">Área da profissional</a></footer>
+
+<script>
+(function(){
+// Página das clientes em um único arquivo. Ela conversa com a agenda do estúdio por este
+// endereço; os dados (clientes, valores) ficam protegidos lá e nunca chegam a esta página.
+const API = "https://project--67b6bc28-e3b9-4bea-a06b-77539a7f6d8e.lovable.app/api/public/studio";
+const MAX_DAYS_AHEAD = 90;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+const money = (v) => "R$ " + Number(v).toFixed(2).replace(".", ",");
+const brDate = (d) => d.split("-").reverse().join("/");
+const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const weekday = (d) => WEEKDAYS[new Date(d + "T12:00:00Z").getUTCDay()] || "";
+const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const digitsOf = (p) => { let d = p.replace(/\D/g, ""); if (d.length > 11 && d.startsWith("55")) d = d.slice(2); return d; };
+const validPhone = (p) => { const d = digitsOf(p); return d.length >= 10 && d.length <= 11; };
+
+async function api(action, data) {
+  const r = await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(Object.assign({ action }, data)),
+  });
+  if (!r.ok) throw new Error("api " + r.status);
+  return r.json();
+}
+
+let time = null;      // horário escolhido
+let slotsRun = 0;     // descarta respostas antigas quando a cliente troca de dia rápido
+let done = null;      // agendamento recém-feito
+let minePhone = "";   // telefone pesquisado em "Meus horários"
+
+function show(id) {
+  for (const x of ["loading", "failed", "soon", "ready"]) $(x).hidden = x !== id;
+}
+
+async function start() {
+  show("loading");
+  let studio;
+  try { studio = await api("info"); } catch (e) { return show("failed"); }
+  $("studio-name").textContent = studio.name;
+  if (!studio.ready) return show("soon");
+
+  $("service").innerHTML = studio.services
+    .map((s) => `<option value="${s.id}">${esc(s.n)} · ${money(s.p)}</option>`).join("");
+  $("date").min = studio.today;
+  $("date").max = addDays(studio.today, MAX_DAYS_AHEAD);
+  $("date").value = studio.today;
+  $("services").innerHTML = studio.services
+    .map((s) => `<li><div><div>${esc(s.n)}</div><div class="m" style="margin:0">${s.d} min</div></div><div class="b">${money(s.p)}</div></li>`).join("");
+  $("hours").textContent = `Atendimento das ${studio.open} às ${studio.close}.`;
+  show("ready");
+  loadSlots();
+}
+
+async function loadSlots() {
+  const run = ++slotsRun;
+  const date = $("date").value, serviceId = Number($("service").value);
+  $("slots-title").textContent = "Horários de " + weekday(date);
+  $("slots").innerHTML = '<p class="m" style="padding:.75rem 0">Carregando horários…</p>';
+  let list;
+  try { list = (await api("slots", { date, serviceId })).slots; }
+  catch (e) {
+    if (run === slotsRun) $("slots").innerHTML = '<p class="err" style="padding:.75rem 0">Não consegui carregar os horários.</p>';
+    return;
+  }
+  if (run !== slotsRun) return;
+  if (!list.some((s) => s.free)) {
+    time = null;
+    $("slots").innerHTML = '<p class="m" style="padding:.75rem 0">Sem horários livres neste dia. Tente outra data.</p>';
+    return;
+  }
+  if (!list.some((s) => s.free && s.t === time)) time = null;
+  $("slots").innerHTML = '<div class="slots">' + list
+    .map((s) => `<button type="button" data-t="${s.t}" aria-pressed="${time === s.t}"${s.free ? "" : " disabled"}>${s.t}</button>`)
+    .join("") + "</div>";
+}
+
+$("slots").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-t]");
+  if (!b || b.disabled) return;
+  time = b.dataset.t;
+  for (const x of $("slots").querySelectorAll("button")) x.setAttribute("aria-pressed", String(x === b));
+});
+$("service").addEventListener("change", () => { time = null; loadSlots(); });
+$("date").addEventListener("change", () => {
+  if (!$("date").value) $("date").value = $("date").min;
+  time = null;
+  loadSlots();
+});
+$("retry").addEventListener("click", start);
+
+function renderDone() {
+  $("book-form").hidden = !!done;
+  $("book-done").hidden = !done;
+  if (!done) return;
+  const b = done.booking;
+  $("done-title").textContent = done.cancelled ? "Agendamento cancelado" : "Horário confirmado ✓";
+  $("done-text").textContent = done.cancelled
+    ? `Seu horário de ${b.service} em ${brDate(b.d)} às ${b.t} foi cancelado.`
+    : `${$("name").value.trim().split(" ")[0]}, seu horário de ${b.service} está marcado para ${weekday(b.d)}, ${brDate(b.d)}, às ${b.t}. Até lá!`;
+  $("done-hint").hidden = done.cancelled;
+  $("done-cancel").hidden = done.cancelled;
+}
+
+$("book-btn").addEventListener("click", async () => {
+  const err = $("book-error"), btn = $("book-btn");
+  const name = $("name").value, phone = $("phone").value;
+  if (!time) return (err.textContent = "Escolha um horário.");
+  if (name.trim().length < 2) return (err.textContent = "Informe o seu nome.");
+  if (!validPhone(phone)) return (err.textContent = "Informe o seu telefone com DDD.");
+  err.textContent = "";
+  btn.disabled = true;
+  btn.textContent = "Agendando…";
+  try {
+    const r = await api("book", { serviceId: Number($("service").value), date: $("date").value, time, name, phone });
+    if (r.ok) {
+      done = { booking: r.booking, cancelled: false };
+      $("done-error").textContent = "";
+      renderDone();
+    } else {
+      time = null;
+      err.textContent = r.error;
+    }
+    loadSlots();
+    loadMine();
+  } catch (e) {
+    err.textContent = "Não consegui agendar agora. Tente de novo.";
+  }
+  btn.disabled = false;
+  btn.textContent = "Confirmar agendamento";
 });
 
-const money = (v: number) => "R$ " + v.toFixed(2).replace(".", ",");
-const brDate = (d: string) => d.split("-").reverse().join("/");
-const WEEKDAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-const weekday = (d: string) => WEEKDAYS[new Date(d + "T12:00:00Z").getUTCDay()] ?? "";
+$("done-again").addEventListener("click", () => {
+  done = null;
+  time = null;
+  $("book-error").textContent = "";
+  renderDone();
+  loadSlots();
+});
 
-const card = "rounded-2xl border border-border bg-card p-4";
-const field =
-  "w-full rounded-xl border border-input bg-card px-3 py-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-2 focus:outline-offset-1 focus:outline-ring";
-const primaryBtn =
-  "w-full rounded-xl bg-primary px-4 py-3 font-medium text-primary-foreground transition-opacity disabled:opacity-50";
-const dangerBtn = "rounded-lg bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive disabled:opacity-50";
-
-function Shell({ name, children }: { name: string; children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex max-w-xl items-center gap-3 px-4 pt-6">
-        <img src="/favicon.png" alt="" width={52} height={52} className="size-13 shrink-0" />
-        <div className="min-w-0">
-          <h1 className="font-display text-3xl leading-none font-semibold">{name}</h1>
-          <p className="font-display text-base text-muted-foreground italic">
-            Deixe o seu olhar falar bem de você
-          </p>
-        </div>
-      </header>
-      <main className="mx-auto max-w-xl space-y-4 px-4 py-5">{children}</main>
-      <footer className="mx-auto max-w-xl px-4 pb-10 text-center text-xs text-muted-foreground">
-        <a href="/studio.html" className="underline">
-          Área da profissional
-        </a>
-      </footer>
-    </div>
-  );
-}
-
-function PageError({ reset }: ErrorComponentProps) {
-  const router = useRouter();
-  return (
-    <Shell name="Priscila Almeida Studios">
-      <div className={card}>
-        <p>Não consegui carregar a agenda. Confira a internet e tente de novo.</p>
-        <button
-          className={primaryBtn + " mt-3"}
-          onClick={() => {
-            router.invalidate();
-            reset();
-          }}
-        >
-          Tentar de novo
-        </button>
-      </div>
-    </Shell>
-  );
-}
-
-type Booking = { id: number; d: string; t: string; service: string };
-
-function ClientPage() {
-  const { data: studio } = useSuspenseQuery(studioQuery);
-  if (!studio.ready)
-    return (
-      <Shell name={studio.name}>
-        <div className={card}>
-          <h2 className="font-display text-2xl font-semibold">Agenda em breve</h2>
-          <p className="mt-1 text-muted-foreground">
-            O agendamento online ainda está sendo preparado. Volte em breve!
-          </p>
-        </div>
-      </Shell>
-    );
-  return (
-    <Shell name={studio.name}>
-      <BookingCard services={studio.services} today={studio.today} />
-      <MyBookings />
-      <section className={card}>
-        <h2 className="font-display text-2xl font-semibold">Serviços</h2>
-        <ul className="mt-2 divide-y divide-border">
-          {studio.services.map((s) => (
-            <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
-              <div className="min-w-0">
-                <div>{s.n}</div>
-                <div className="text-sm text-muted-foreground">{s.d} min</div>
-              </div>
-              <div className="shrink-0 font-medium">{money(s.p)}</div>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Atendimento das {studio.open} às {studio.close}.
-        </p>
-      </section>
-    </Shell>
-  );
-}
-
-function BookingCard({
-  services,
-  today,
-}: {
-  services: { id: number; n: string; p: number; d: number }[];
-  today: string;
-}) {
-  const queryClient = useQueryClient();
-  const fetchSlots = useServerFn(getSlots);
-  const book = useServerFn(bookSlot);
-  const cancel = useServerFn(cancelBooking);
-
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? 0);
-  const [date, setDate] = useState(today);
-  const [time, setTime] = useState<string | null>(null);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [error, setError] = useState("");
-  const [done, setDone] = useState<{ booking: Booking; cancelled: boolean } | null>(null);
-
-  const slots = useQuery({
-    queryKey: ["slots", date, serviceId],
-    queryFn: () => fetchSlots({ data: { date, serviceId } }),
-  });
-  const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["slots"] }),
-      queryClient.invalidateQueries({ queryKey: ["my-bookings"] }),
-    ]);
-
-  const bookMutation = useMutation({
-    mutationFn: (t: string) => book({ data: { serviceId, date, time: t, name, phone } }),
-    onSuccess: async (r) => {
-      await refresh();
-      if (!r.ok) {
-        setTime(null);
-        return setError(r.error);
-      }
-      setDone({ booking: r.booking, cancelled: false });
-    },
-    onError: () => setError("Não consegui agendar agora. Tente de novo."),
-  });
-  const cancelMutation = useMutation({
-    mutationFn: (id: number) => cancel({ data: { id, phone } }),
-    onSuccess: async (r) => {
-      await refresh();
-      if (!r.ok) return setError(r.error);
-      setDone((d) => (d ? { ...d, cancelled: true } : d));
-    },
-    onError: () => setError("Não consegui cancelar agora. Tente de novo."),
-  });
-
-  if (done) {
-    const { booking, cancelled } = done;
-    return (
-      <section className={card}>
-        <h2 className="font-display text-3xl font-medium">
-          {cancelled ? "Agendamento cancelado" : "Horário confirmado ✓"}
-        </h2>
-        <p className="mt-2">
-          {cancelled
-            ? `Seu horário de ${booking.service} em ${brDate(booking.d)} às ${booking.t} foi cancelado.`
-            : `${name.trim().split(" ")[0] ?? ""}, seu horário de ${booking.service} está marcado para ${weekday(booking.d)}, ${brDate(booking.d)}, às ${booking.t}. Até lá!`}
-        </p>
-        {!cancelled && (
-          <p className="mt-2 text-sm text-muted-foreground">
-            Se precisar cancelar, use o mesmo telefone em “Meus horários”.
-          </p>
-        )}
-        {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
-        <button
-          className={primaryBtn + " mt-4"}
-          onClick={() => {
-            setDone(null);
-            setTime(null);
-            setError("");
-          }}
-        >
-          Agendar outro horário
-        </button>
-        {!cancelled && (
-          <button
-            className={dangerBtn + " mt-2 w-full py-3"}
-            disabled={cancelMutation.isPending}
-            onClick={() => {
-              if (window.confirm(`Cancelar o horário de ${brDate(booking.d)} às ${booking.t}?`))
-                cancelMutation.mutate(booking.id);
-            }}
-          >
-            Cancelar este agendamento
-          </button>
-        )}
-      </section>
-    );
+$("done-cancel").addEventListener("click", async () => {
+  const b = done.booking, btn = $("done-cancel");
+  if (!confirm(`Cancelar o horário de ${brDate(b.d)} às ${b.t}?`)) return;
+  btn.disabled = true;
+  try {
+    const r = await api("cancel", { id: b.id, phone: $("phone").value });
+    if (r.ok) { done.cancelled = true; $("done-error").textContent = ""; renderDone(); }
+    else $("done-error").textContent = r.error;
+    loadSlots();
+    loadMine();
+  } catch (e) {
+    $("done-error").textContent = "Não consegui cancelar agora. Tente de novo.";
   }
+  btn.disabled = false;
+});
 
-  const list = slots.data?.slots ?? [];
-  const submit = () => {
-    if (!time) return setError("Escolha um horário.");
-    if (name.trim().length < 2) return setError("Informe o seu nome.");
-    const digits = normalizePhone(phone);
-    if (digits.length < 10 || digits.length > 11) return setError("Informe o seu telefone com DDD.");
-    setError("");
-    bookMutation.mutate(time);
-  };
-
-  return (
-    <section className={card}>
-      <h2 className="font-display text-3xl font-medium">Agendar horário</h2>
-      <div className="mt-3 space-y-3">
-        <label className="block text-sm text-muted-foreground">
-          Serviço
-          <select
-            className={field + " mt-1"}
-            value={serviceId}
-            onChange={(e) => {
-              setServiceId(Number(e.target.value));
-              setTime(null);
-            }}
-          >
-            {services.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.n} · {money(s.p)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-sm text-muted-foreground">
-          Dia
-          <input
-            type="date"
-            className={field + " mt-1"}
-            min={today}
-            max={addDays(today, MAX_DAYS_AHEAD)}
-            value={date}
-            onChange={(e) => {
-              if (e.target.value) setDate(e.target.value);
-              setTime(null);
-            }}
-          />
-        </label>
-        <div>
-          <p className="text-sm text-muted-foreground">Horários de {weekday(date)}</p>
-          {slots.isPending ? (
-            <p className="py-3 text-sm text-muted-foreground">Carregando horários…</p>
-          ) : slots.isError ? (
-            <p className="py-3 text-sm text-destructive">Não consegui carregar os horários.</p>
-          ) : !list.some((s) => s.free) ? (
-            <p className="py-3 text-sm text-muted-foreground">
-              Sem horários livres neste dia. Tente outra data.
-            </p>
-          ) : (
-            <div className="mt-1 grid grid-cols-4 gap-2">
-              {list.map((s) => (
-                <button
-                  key={s.t}
-                  type="button"
-                  disabled={!s.free}
-                  aria-pressed={time === s.t}
-                  onClick={() => setTime(s.t)}
-                  className={
-                    "rounded-xl border py-2.5 disabled:line-through disabled:opacity-30 " +
-                    (time === s.t
-                      ? "border-primary bg-primary font-medium text-primary-foreground"
-                      : "border-border bg-card")
-                  }
-                >
-                  {s.t}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-        <input
-          className={field}
-          placeholder="Seu nome"
-          autoComplete="name"
-          maxLength={80}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <input
-          className={field}
-          type="tel"
-          placeholder="Seu telefone com DDD"
-          autoComplete="tel"
-          maxLength={30}
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <button className={primaryBtn} disabled={bookMutation.isPending} onClick={submit}>
-          {bookMutation.isPending ? "Agendando…" : "Confirmar agendamento"}
-        </button>
-      </div>
-    </section>
-  );
+async function loadMine() {
+  if (!minePhone) return;
+  const box = $("mine-list");
+  if (!box.innerHTML) box.innerHTML = '<p class="m" style="margin-top:.75rem">Procurando…</p>';
+  let list;
+  try { list = (await api("mine", { phone: minePhone })).bookings; }
+  catch (e) { box.innerHTML = '<p class="err" style="margin-top:.75rem">Não consegui procurar agora.</p>'; return; }
+  box.innerHTML = list.length === 0
+    ? '<p class="m" style="margin-top:.75rem">Nenhum horário marcado com esse telefone.</p>'
+    : "<ul>" + list.map((b) =>
+        `<li><div><div class="b">${brDate(b.d)} às ${b.t}</div><div class="m" style="margin:0">${esc(b.service)}</div></div>` +
+        `<button class="danger" data-id="${b.id}" data-when="${brDate(b.d)} às ${b.t}">Cancelar</button></li>`).join("") + "</ul>";
 }
 
-function MyBookings() {
-  const queryClient = useQueryClient();
-  const fetchMine = useServerFn(getMyBookings);
-  const cancel = useServerFn(cancelBooking);
-  const [typed, setTyped] = useState("");
-  const [phone, setPhone] = useState("");
-  const [error, setError] = useState("");
-
-  const mine = useQuery({
-    queryKey: ["my-bookings", phone],
-    queryFn: () => fetchMine({ data: { phone } }),
-    enabled: phone !== "",
-  });
-  const cancelMutation = useMutation({
-    mutationFn: (id: number) => cancel({ data: { id, phone } }),
-    onSuccess: async (r) => {
-      setError(r.ok ? "" : r.error);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["slots"] }),
-        queryClient.invalidateQueries({ queryKey: ["my-bookings"] }),
-      ]);
-    },
-    onError: () => setError("Não consegui cancelar agora. Tente de novo."),
-  });
-
-  const search = () => {
-    const digits = normalizePhone(typed);
-    if (digits.length < 10 || digits.length > 11) return setError("Informe o telefone com DDD.");
-    setError("");
-    setPhone(digits);
-  };
-
-  return (
-    <section className={card}>
-      <h2 className="font-display text-2xl font-semibold">Meus horários</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Digite o telefone usado no agendamento para ver ou cancelar seus horários.
-      </p>
-      <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-        <input
-          className={field}
-          type="tel"
-          placeholder="Telefone com DDD"
-          aria-label="Telefone usado no agendamento"
-          maxLength={30}
-          value={typed}
-          onChange={(e) => setTyped(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && search()}
-        />
-        <button className="rounded-xl bg-secondary px-4 font-medium text-secondary-foreground" onClick={search}>
-          Ver
-        </button>
-      </div>
-      {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
-      {phone !== "" &&
-        (mine.isPending ? (
-          <p className="mt-3 text-sm text-muted-foreground">Procurando…</p>
-        ) : mine.isError ? (
-          <p className="mt-3 text-sm text-destructive">Não consegui procurar agora.</p>
-        ) : mine.data.bookings.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">Nenhum horário marcado com esse telefone.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-border">
-            {mine.data.bookings.map((b) => (
-              <li key={b.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
-                <div className="min-w-0">
-                  <div className="font-medium">
-                    {brDate(b.d)} às {b.t}
-                  </div>
-                  <div className="text-sm text-muted-foreground">{b.service}</div>
-                </div>
-                <button
-                  className={dangerBtn + " shrink-0"}
-                  disabled={cancelMutation.isPending}
-                  onClick={() => {
-                    if (window.confirm(`Cancelar o horário de ${brDate(b.d)} às ${b.t}?`))
-                      cancelMutation.mutate(b.id);
-                  }}
-                >
-                  Cancelar
-                </button>
-              </li>
-            ))}
-          </ul>
-        ))}
-    </section>
-  );
+function searchMine() {
+  const typed = $("mine-phone").value;
+  if (!validPhone(typed)) return ($("mine-error").textContent = "Informe o telefone com DDD.");
+  $("mine-error").textContent = "";
+  minePhone = digitsOf(typed);
+  $("mine-list").innerHTML = "";
+  loadMine();
 }
+$("mine-btn").addEventListener("click", searchMine);
+$("mine-phone").addEventListener("keydown", (e) => { if (e.key === "Enter") searchMine(); });
+
+$("mine-list").addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-id]");
+  if (!b || !confirm(`Cancelar o horário de ${b.dataset.when}?`)) return;
+  b.disabled = true;
+  try {
+    const r = await api("cancel", { id: Number(b.dataset.id), phone: minePhone });
+    $("mine-error").textContent = r.ok ? "" : r.error;
+  } catch (err) {
+    $("mine-error").textContent = "Não consegui cancelar agora. Tente de novo.";
+  }
+  loadMine();
+  loadSlots();
+});
+
+start();
+})();
+</script>
+</body>
+</html>
