@@ -230,22 +230,25 @@ mes(){
  nd=new Date(+mo.slice(0,4),+mo.slice(5),0).getDate(),
  ent=[...Array(nd)].map((_,i)=>sum(e.filter(a=>+a.d.slice(8)===i+1))),sai=[...Array(nd)].map((_,i)=>s.filter(x=>+x.d.slice(8)===i+1).reduce((a,x)=>a+x.v,0)),mx=Math.max(1,...ent,...sai),
  six=[...Array(6)].map((_,i)=>addM(mo,i-5)).map(k=>[k,sum(entM(k)),saiM(k).reduce((a,x)=>a+x.v,0)]),m6=Math.max(1,...six.map(x=>Math.max(x[1],x[2]))),
- byCat={};s.forEach(x=>{const c=x.c||'Outros';byCat[c]=(byCat[c]||0)+x.v});
- const catList=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([nome,v])=>({nome,v})),
+ bySvc={};e.forEach(a=>{const nome=sv(a.s).n;bySvc[nome]=(bySvc[nome]||0)+(a.v||0)});
+ const svcItems=Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).map(([nome,v])=>({nome,v})),
  byCli={};e.forEach(a=>{const nome=cl(a.c).n;byCli[nome]=(byCli[nome]||0)+(a.v||0)});
  const cliItems=Object.entries(byCli).sort((a,b)=>b[1]-a[1]).map(([nome,v])=>({nome,v})),
- activeList=pieMode==='cat'?catList:cliItems;
+ byCat={};s.forEach(x=>{const c=x.c||'Outros';byCat[c]=(byCat[c]||0)+x.v});
+ const catList=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([nome,v])=>({nome,v})),
+ mode=(pieMode==='cli'||pieMode==='cat')?pieMode:'svc',
+ activeList=mode==='svc'?svcItems:(mode==='cli'?cliItems:catList);
  return `<h2>Resumo do mês</h2>${mnav()}
  <div class="kpi" style="margin-top:8px"><div><b style="color:var(--ok)">${R(te)}</b><small>Entrou</small></div><div><b style="color:var(--no)">${R(ts)}</b><small>Saiu</small></div><div><b>${R(saldo)}</b><small>Saldo · Margem ${margem}</small></div></div>
- <div class="card"><h3>Pizza por categoria ou cliente</h3>
- <div class="chips"><button class="${pieMode==='cat'?'on':''}" onclick="pieMode='cat';render()">Gastos por categoria</button><button class="${pieMode==='cli'?'on':''}" onclick="pieMode='cli';render()">Entradas por cliente</button></div>
+ <div class="card"><h3>Pizza por serviço, cliente ou categoria</h3>
+ <div class="chips"><button class="${mode==='svc'?'on':''}" onclick="pieMode='svc';render()">Por serviço</button><button class="${mode==='cli'?'on':''}" onclick="pieMode='cli';render()">Por cliente</button><button class="${mode==='cat'?'on':''}" onclick="pieMode='cat';render()">Gastos</button></div>
  ${pieChart(activeList)}</div>
- <div class="card"><h3>Gastos por categoria</h3>${catList.length?catList.map(it=>`<div class="row"><span>${esc(it.nome)}</span><small>${R(it.v)} · ${Math.round(it.v/(ts||1)*100)}%</small></div><div class="pb"><div style="width:${it.v/(ts||1)*100}%"></div></div>`).join(''):'<p class="m">Nenhum gasto neste mês.</p>'}</div>
+ <div class="card"><h3>Entradas por serviço</h3>${svcItems.length?svcItems.map(it=>`<div class="row"><span>${esc(it.nome)}</span><small>${R(it.v)} · ${Math.round(it.v/(te||1)*100)}%</small></div><div class="pb"><div style="width:${it.v/(te||1)*100}%"></div></div>`).join(''):'<p class="m">Nenhuma entrada concluída neste mês.</p>'}</div>
  <div class="card"><h3>Entradas por cliente</h3>${cliItems.length?cliItems.map(it=>`<div class="row"><span>${esc(it.nome)}</span><small>${R(it.v)} · ${Math.round(it.v/(te||1)*100)}%</small></div><div class="pb"><div style="width:${it.v/(te||1)*100}%"></div></div>`).join(''):'<p class="m">Nenhuma entrada concluída neste mês.</p>'}</div>
+ <div class="card"><h3>Gastos por categoria</h3>${catList.length?catList.map(it=>`<div class="row"><span>${esc(it.nome)}</span><small>${R(it.v)} · ${Math.round(it.v/(ts||1)*100)}%</small></div><div class="pb"><div style="width:${it.v/(ts||1)*100}%"></div></div>`).join(''):'<p class="m">Nenhum gasto neste mês.</p>'}</div>
  <div class="card"><h3>Dia a dia</h3><div class="bars2">${ent.map((v,i)=>`<div class="d"><i style="height:${v/mx*100}%;background:var(--ok)"></i><i style="height:${sai[i]/mx*100}%;background:var(--no)"></i></div>`).join('')}</div><small>Verde: entrou · vermelho: saiu · dias 1 a ${nd}</small></div>
  <div class="card"><h3>Últimos 6 meses</h3>${six.map(([k,a,b])=>`<div style="margin:8px 0"><div class="row"><small>${mn(k).slice(0,3)}/${k.slice(2,4)}</small><small>entrou ${R(a)} · saiu ${R(b)}</small></div><div class="hb"><div style="width:${a/m6*100}%;background:var(--ok)"></div></div><div class="hb"><div style="width:${b/m6*100}%;background:var(--no)"></div></div></div>`).join('')}</div>
  <div class="card"><h3>Entrou por forma de pagamento</h3>${PG.map(p=>`<div class="row"><span>${p}</span><small>${R(sum(e.filter(a=>a.pg===p)))}</small></div>`).join('')}</div>`},
-ag(){
  const l=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),prev=l.filter(a=>a.st!=='cancelado').reduce((s,a)=>s+(a.v??sv(a.s).p),0);
  return `<h2>Agenda</h2><div class="row"><button class="ic" onclick="mv(-1)">‹</button><input type="date" value="${date}" onchange="date=this.value;render()"><button class="ic" onclick="mv(1)">›</button></div>
  <div class="kpi" style="margin:12px 0"><div><b>${l.filter(a=>a.st!=='cancelado').length}</b><small>Atendimentos</small></div><div><b>${R(prev)}</b><small>Previsto</small></div><div><b>${R(sum(l.filter(a=>a.st==='concluido')))}</b><small>Recebido</small></div></div>
