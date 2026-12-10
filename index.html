@@ -249,7 +249,8 @@ mes(){
  <div class="card"><h3>Dia a dia</h3><div class="bars2">${ent.map((v,i)=>`<div class="d"><i style="height:${v/mx*100}%;background:var(--ok)"></i><i style="height:${sai[i]/mx*100}%;background:var(--no)"></i></div>`).join('')}</div><small>Verde: entrou · vermelho: saiu · dias 1 a ${nd}</small></div>
  <div class="card"><h3>Últimos 6 meses</h3>${six.map(([k,a,b])=>`<div style="margin:8px 0"><div class="row"><small>${mn(k).slice(0,3)}/${k.slice(2,4)}</small><small>entrou ${R(a)} · saiu ${R(b)}</small></div><div class="hb"><div style="width:${a/m6*100}%;background:var(--ok)"></div></div><div class="hb"><div style="width:${b/m6*100}%;background:var(--no)"></div></div></div>`).join('')}</div>
  <div class="card"><h3>Entrou por forma de pagamento</h3>${PG.map(p=>`<div class="row"><span>${p}</span><small>${R(sum(e.filter(a=>a.pg===p)))}</small></div>`).join('')}</div>`},
- const l=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),prev=l.filter(a=>a.st!=='cancelado').reduce((s,a)=>s+(a.v??sv(a.s).p),0);
+ },
+ ag(){const l=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),prev=l.filter(a=>a.st!=='cancelado').reduce((s,a)=>s+(a.v??sv(a.s).p),0);
  return `<h2>Agenda</h2><div class="row"><button class="ic" onclick="mv(-1)">‹</button><input type="date" value="${date}" onchange="date=this.value;render()"><button class="ic" onclick="mv(1)">›</button></div>
  <div class="kpi" style="margin:12px 0"><div><b>${l.filter(a=>a.st!=='cancelado').length}</b><small>Atendimentos</small></div><div><b>${R(prev)}</b><small>Previsto</small></div><div><b>${R(sum(l.filter(a=>a.st==='concluido')))}</b><small>Recebido</small></div></div>
  ${l.map(a=>{const s=sv(a.s),c=cl(a.c),u=waU(c.t,`Olá, ${c.n}! Confirmando seu horário de ${s.n} em ${fd(a.d)} às ${a.t} no ${S.cfg.n}. Pode confirmar? 💛`);
