@@ -94,6 +94,31 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 #app nav button{flex:1;max-width:120px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:var(--mut);font-size:11.5px;padding:6px 0}
 #app nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #app nav button{position:relative;min-width:0}
+#app .ag-head,#app .ag-week-head,#app .ag-row-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#app .ag-head h2{margin-bottom:4px}
+#app .ag-head p,#app .ag-row-title h3{margin:0}
+#app .ag-quick,#app .ag-tools{display:flex;flex-wrap:wrap;gap:6px}
+#app .ag-nav button,#app .ag-week button,#app .ag-quick button,#app .ag-tools button{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;cursor:pointer}
+#app .ag-quick button,#app .ag-tools button{padding:7px 10px}
+#app .ag-week-head{margin-bottom:12px}
+#app .ag-week-head input{width:auto;max-width:100%;margin:0}
+#app .ag-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#app .ag-week button{padding:8px 2px;min-width:0;line-height:1.15}
+#app .ag-week button span,#app .ag-week button b,#app .ag-week button small{display:block}
+#app .ag-week button b{margin:4px 0;font-size:16px}
+#app .ag-week button small{font-size:10px;color:var(--mut);margin:0}
+#app .ag-week button[aria-current="date"],#app .ag-nav button[aria-pressed="true"]{border-color:var(--ac);color:var(--ac);font-weight:600}
+#app .ag-week button.ag-closed{opacity:.75}
+#app .ag-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}
+#app .ag-nav button{padding:10px 4px;font-size:12px;min-height:42px}
+#app .ag-row-title{margin:14px 0 8px}
+#app .ag-service{max-width:480px}
+#app .ag-help{margin:8px 0 0}
+#app .ag-reminders{margin-top:12px}
+#app .ag-reminders summary{cursor:pointer}
+#app .ag-share textarea{margin:8px 0}
+#app .ag-ap h3{margin:0}
+#app .ag-ap .acts{margin-top:6px}
 #app .orelha-egg{text-align:center;margin:18px auto 8px}
 #app .orelha-egg summary{list-style:none;display:inline-grid;place-items:center;width:44px;height:44px;cursor:pointer;border-radius:50%;color:var(--mut);font-size:18px}
 #app .orelha-egg summary::-webkit-details-marker{display:none}
@@ -290,33 +315,60 @@ const ICON={pd:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path 
  cli:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5.2a3.4 3.4 0 010 6.6M18.5 14.8c1.7.7 2.7 2.4 3 5.2"/></svg>',
  fin:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
  mais:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>'};
-function agExtra(){
- const t=today(),now=hm(new Date().getHours()*60+new Date().getMinutes());let h='';
- if(offDay(date))h+='<p class="m">🌿 Dia de folga: você marcou este dia como sem atendimento.</p>';
- if(date===t){
-  const reminders=S.ap.filter(a=>a.d===t&&a.st==='agendado');
-  if(reminders.length){const sent=reminders.filter(reminderSent).length;h+=`<div class="card"><h3>Lembretes de hoje</h3><div class="row"><span>${reminders.length-sent} pendente(s)</span><small>${sent} de ${reminders.length} marcado(s) como enviado(s)</small></div><p class="m">Envie pelo botão de cada agendamento e marque após enviar.</p></div>`}
-  const nx=S.ap.filter(a=>a.d===t&&a.st==='agendado'&&a.t>=now).sort((a,b)=>a.t.localeCompare(b.t))[0];
-  if(nx)h+=`<div class="card next"><small>Próxima cliente</small><div><b>${nx.t}</b> · ${esc(cl(nx.c).n)}<br><small>${esc(sv(nx.s).n)}</small></div></div>`;
-  const tm=S.ap.filter(a=>a.d===addD(t,1)&&a.st==='agendado').sort((a,b)=>a.t.localeCompare(b.t));
-  if(tm.length)h+=`<div class="card"><h3>Amanhã: ${tm.length} cliente(s)</h3>${tm.map(a=>{const c=cl(a.c),u=reminderUrl(a);return `<div class="row"><span><b>${a.t}</b> ${esc(c.n)}</span>${u?`<a class="wa" href="${u}" target="_blank" rel="noopener">💬 Lembrar</a>`:'<small>sem telefone</small>'}</div>`}).join('<hr>')}</div>`;
-  const lw=estoque().filter(i=>i.q<=i.m);
-  if(lw.length)h+=`<div class="card"><h3>📦 Repor em breve</h3><small class="low">${lw.map(i=>esc(i.n)).join(', ')}</small></div>`;
- }
- h+=`<button class="b" style="margin:12px 0 0" onclick="hlOpen=!hlOpen;render()">${hlOpen?'Fechar horários livres':'💬 Mandar horários livres'}</button>`;
- if(hlOpen)h+=`<div class="card"><h3>Horários livres para mandar</h3><small>Serviço</small><select id="hs">${svo(hl.s)}</select><small>Quantos dias com vaga</small><select id="hn">${[3,5,7].map(n=>`<option ${n===hl.n?'selected':''}>${n}</option>`).join('')}</select><button class="b" onclick="genHL()">Gerar mensagem</button>${hl.txt?`<textarea id="ht" rows="8">${esc(hl.txt)}</textarea><p class="m" id="er2"></p><div class="acts"><button onclick="copyHL()">Copiar</button><button onclick="openHL()">Abrir no WhatsApp</button></div>`:''}</div>`;
- return h}
-let hlOpen=false,hl={s:0,n:5,txt:''};
 const fh=h=>{const p=h.split(':');return (+p[0])+'h'+(p[1]==='00'?'':p[1])};
-function genHL(){
- const s=+V('hs')||(S.svc[0]&&S.svc[0].id),n=+V('hn')||5,dur=sv(s).d,now=studioNow(),t=now.day,out=[];
- hl.s=s;hl.n=n;let day=t,g=0;
- while(out.length<n&&g++<40){
-  if(!offDay(day)){const sl=studioSlots(day,Number(dur),30,now);
-   if(sl.length){const pk=sl.length<=4?sl:[0,1,2,3].map(i=>sl[Math.round(i*(sl.length-1)/3)]);out.push(DOW[new Date(day+'T12:00:00').getDay()]+' '+fd(day).slice(0,5)+': '+[...new Set(pk)].map(fh).join(', '))}}
-  day=addD(day,1)}
- hl.txt=out.length?`Oi! Tenho estes horários para ${sv(s).n} (${sv(s).d} min):\n\n${out.join('\n')}\n\nQual fica melhor para você? 💛`:'Não encontrei horários livres nesse período. Tente mais dias.';
- render()}
+const STUDIO_SPECIAL_WEEK=Object.freeze({
+  '2026-12-14':['14:30','16:30'],
+  '2026-12-15':[],
+  '2026-12-16':[],
+  '2026-12-17':['10:00','10:30','11:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00'],
+  '2026-12-18':['10:00','11:00','12:00','13:30','14:00','14:30','15:00','15:30'],
+  '2026-12-19':[],
+  '2026-12-20':['11:30','12:00']
+ });
+ function studioPublished(d){return Object.prototype.hasOwnProperty.call(STUDIO_SPECIAL_WEEK,d)?STUDIO_SPECIAL_WEEK[d]:null}
+ function studioClosed(d){const published=studioPublished(d);return published?published.length===0:offDay(d)}
+ function weekStart(d){return addD(d,-((new Date(d+'T12:00:00').getDay()+6)%7))}
+ const shortDate=d=>fd(d).slice(0,5);
+ const weekDays=d=>Array.from({length:7},(_,i)=>addD(weekStart(d),i));
+ const dayLabel=d=>new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'2-digit',month:'long'}).format(new Date(d+'T12:00:00'));
+ let agSection='day',agService='',agDraftTime='',agShareOpen=false;
+ function agGo(d){if(!pendingValidDate(d))return;date=d;rsk=null;ask=null;agDraftTime='';agShareOpen=false;render()}
+ function agShift(n){agGo(addD(weekStart(date),7*n))}
+ function agSwitch(mode){agSection=mode;agShareOpen=false;render()}
+ function agSvc(){return S.svc.find(s=>String(s.id)===String(agService))||S.svc[0]||null}
+ function agPick(t){if(!pendingValidTime(t))return;agDraftTime=t;agSection='new';render();$('#an')?.focus()}
+ function agNav(){
+  const now=studioNow(),days=weekDays(date),dsel=shortDate(date);
+  const bar=days.map(d=>{const i=new Date(d+'T12:00:00').getDay(),active=d===date,n=S.ap.filter(a=>a.d===d&&a.st==='agendado').length,closed=studioClosed(d);
+  const sub=closed?'Fechado':n?(n===1?'1 marcado':`${n} marcados`):'—';
+  return `<button type="button" class="${closed?'ag-closed':''}" ${active?'aria-current="date"':''} aria-label="${esc(dayLabel(d))}, ${esc(closed?'agenda fechada':n+' marcados')}" onclick="agGo('${d}')"><span>${DOW[i]}</span><b>${d.slice(-2)}</b><small>${sub}</small></button>`}).join('');
+  return `<div class="ag-head"><div><h2>Agenda</h2><p class="m">${esc(dayLabel(date))}</p></div><div class="ag-quick"><button onclick="agGo('${now.day}')">Hoje</button><button onclick="agGo('${addD(weekStart(now.day),7)}')">Semana que vem</button></div></div>
+  <div class="card"><div class="ag-week-head"><div class="ag-tools"><button onclick="agShift(-1)" aria-label="Semana anterior">‹</button><button onclick="agShift(1)" aria-label="Próxima semana">›</button></div><b>De ${shortDate(days[0])} a ${shortDate(days[6])}</b><input type="date" aria-label="Ir para data" value="${esc(date)}" onchange="agGo(this.value)"></div><div class="ag-week">${bar}</div></div>
+  <div class="ag-nav" aria-label="Seções da agenda">${[['day','Atendimentos'],['free','Horários livres'],['new','Novo horário']].map(([k,label])=>`<button aria-pressed="${agSection===k}" onclick="agSwitch('${k}')">${label}</button>`).join('')}</div>`;
+ }
+ function agFreeData(s,now=studioNow()){
+  return weekDays(date).map(d=>({d,closed:studioClosed(d),listed:studioPublished(d),slots:s?studioSlots(d,Number(s.d),30,now):[]}));
+ }
+ function agShareToggle(){agShareOpen=!agShareOpen;render()}
+ function agFree(){
+  const svc=agSvc(),days=agFreeData(svc),now=studioNow();const out=days.filter(o=>o.slots.length).map(o=>DOW[new Date(o.d+'T12:00:00').getDay()]+' '+shortDate(o.d)+': '+o.slots.map(fh).join(', '));
+  const msg=svc&&out.length?`Oi! Tenho estes horários para ${svc.n} (${svc.d} min):\n\n${out.join('\n')}\n\nQual fica melhor pra você? 💛`:'';
+  return `<div class="card ag-service"><h3>Horários livres da semana</h3><label>Serviço<select aria-label="Serviço para consultar" onchange="agService=this.value;agShareOpen=false;render()">${svc?svo(svc.id):'<option>Nenhum serviço cadastrado</option>'}</select></label><p class="m ag-help">Só aparecem horários em que o serviço inteiro cabe, sem cruzar outro atendimento e terminando até ${hm(studioClosing())}. Toque em um horário para preencher um novo agendamento.</p></div>
+  ${days.map(({d,closed,listed,slots})=>{const past=d<now.day,note=listed&&!closed?'Horários divulgados para este dia.':'';return `<div class="card"><div class="ag-row-title"><h3>${esc(dayLabel(d))}</h3><small>${closed?'Agenda fechada':past?'Dia passado':slots.length?slots.length+(slots.length===1?' horário':' horários'):'Sem vaga para esse serviço'}</small></div>${note?`<small class="m">${note}</small>`:''}${slots.length?`<div class="pd-slots">${slots.map(t=>`<button type="button" onclick="agGo('${d}');agPick('${t}')" aria-label="${t}, ${esc(dayLabel(d))}">${t}</button>`).join('')}</div>`:''}</div>`}).join('')}
+  ${msg?`<div class="card ag-share"><div class="ag-tools"><button onclick="agShareToggle()">${agShareOpen?'Ocultar mensagem':'Preparar mensagem de WhatsApp'}</button></div>${agShareOpen?`<textarea id="ht" rows="8" aria-label="Mensagem de horários livres">${esc(msg)}</textarea><p class="m" id="er2"></p><div class="acts"><button onclick="copyHL()">Copiar</button><button onclick="openHL()">Abrir no WhatsApp</button></div>`:''}</div>`:''}`;
+ }
+ function agNew(){
+  const svc=agSvc(),closed=studioClosed(date);return `<div class="card"><h3>Novo agendamento · ${shortDate(date)}</h3>${closed?'<p class="m">Agenda fechada neste dia. Escolha outro dia na semana acima.</p>':`<label>Cliente<input id="an" list="cls" placeholder="Nome da cliente"><datalist id="cls">${S.cli.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist></label>
+  <label>Telefone<input id="at" type="tel" placeholder="Telefone com DDD (opcional)"></label><div class="pd-fields"><label>Serviço<select id="as">${svo(svc?.id)}</select></label><label>Horário<input id="ah" type="time" value="${esc(agDraftTime)}"></label></div><p class="m" id="er" role="status"></p><button class="b" onclick="addAp()">Marcar</button>`}</div>`;
+ }
+ function agRows(){
+  const rows=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),live=rows.filter(a=>a.st!=='cancelado'),done=live.filter(a=>a.st==='concluido'),open=live.filter(a=>a.st==='agendado'),late=open.filter(a=>!reminderSent(a)).length,cancel=rows.filter(a=>a.st==='cancelado'),scheduled=open.reduce((s,a)=>s+(a.v??sv(a.s).p),0);
+  const card=a=>{const s=sv(a.s),c=cl(a.c),id=Number(a.id),st=a.st,label=st==='concluido'?'Concluído':st==='cancelado'?'Cancelado':'Agendado';
+  return `<div class="card ag-ap"><div class="row"><div><b>${esc(a.t)}–${hm(mins(a.t)+Number(s.d))}</b> · ${esc(c.n)}<br><small>${esc(s.n)} · ${R(a.v??s.p)}${a.pg?' · '+esc(a.pg):''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${esc(st)}">${label}</span></div>
+  ${st==='agendado'?(rsk===id?`<div class="pd-fields"><label>Dia<input id="rd_${id}" type="date" value="${esc(a.d)}"></label><label>Horário<input id="rh_${id}" type="time" value="${esc(a.t)}"></label></div><p class="m" id="er" role="status"></p><div class="acts"><button onclick="resched(${id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${id},'concluido','${p}')">${p}</button>`).join('')}<button onclick="ask=null;render()">Voltar</button></div>`:`<div class="acts"><button onclick="ask=${id};render()">Concluir</button><button onclick="rsk=${id};render()">Remarcar</button><button class="g" onclick="if(confirm('Cancelar este atendimento?'))setSt(${id},'cancelado')">Cancelar</button></div><details class="ag-reminders"><summary>${reminderSent(a)?'Lembrete enviado':'Lembrete do WhatsApp'}</summary>${reminderActions(a)}</details>`):st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${id})">Remover da agenda</button></div>`}</div>`};
+  return `${studioClosed(date)?'<p class="m">Agenda fechada para novos horários neste dia.</p>':''}<div class="kpi"><div><b>${live.length}</b><small>Atendimentos</small></div><div><b>${R(scheduled)}</b><small>A receber</small></div><div><b>${R(sum(done))}</b><small>Recebido</small></div></div>
+  <div class="ag-row-title"><h3>Atendimentos do dia</h3><small>${late?late+(late===1?' lembrete pendente':' lembretes pendentes'):open.length?'Lembretes em dia':''}</small></div>${live.length?live.map(card).join(''):'<div class="card"><p class="m">Nenhum atendimento marcado neste dia.</p></div>'}${cancel.length?`<details class="ag-reminders"><summary>Cancelados (${cancel.length})</summary>${cancel.map(card).join('')}</details>`:''}`;
+ }
 function copyHL(){const x=$('#ht'),ok=()=>{$('#er2').textContent='Mensagem copiada.'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x.value).then(ok);else{x.select();document.execCommand('copy');ok()}}
 function openHL(){window.open('https://wa.me/?text='+encodeURIComponent($('#ht').value),'_blank')}
 function reminderUrl(a){
@@ -335,7 +387,7 @@ function reminderActions(a){const u=reminderUrl(a);if(!u)return '<p class="m">Le
 function thanks(a){const c=cl(a.c),s=sv(a.s),u=waU(c.t,`Obrigada pela visita, ${nome1(c.n)}! 💛 Foi um prazer cuidar do seu olhar.${s.c?'\n\nCuidados: '+s.c:''}${s.r>0?'\n\nO retorno ideal é em cerca de '+s.r+' dias. Quando quiser, é só me chamar para marcar!':''}`);return u?`<div class="acts"><a href="${u}" target="_blank" rel="noopener">💛 Agradecer e avisar os cuidados</a></div>`:''}
 function metaCard(te){const m=+S.cfg.meta||0,p=m>0?Math.min(100,te/m*100):0;
  return `<div class="card"><h3>Meta do mês</h3>${m>0?`<div class="row"><span>${R(te)} de ${R(m)}</span><small>${Math.round(te/m*100)}%</small></div><div class="goal"><div style="width:${p}%"></div></div><small>${te>=m?'Meta batida! 🎉':'Faltam '+R(m-te)}</small>`:'<p class="m">Defina uma meta em Ajustes para acompanhar aqui.</p>'}<button class="b" onclick="window.print()">🖨️ Imprimir relatório do mês</button></div>`}
-function resched(id){const a=S.ap.find(x=>x.id===id),d=V('rd_'+id),h=V('rh_'+id);if(!d||!h)return err('Escolha a nova data e o horário.');if(clash(d,h,sv(a.s).d,id))return err('Esse horário bate com outro atendimento.');if(a.d!==d||a.t!==h)delete a.reminderSent;a.d=d;a.t=h;rsk=null;date=d;save();render()}
+function resched(id){const a=S.ap.find(x=>x.id===id),d=V('rd_'+id),h=V('rh_'+id);if(!d||!h)return err('Escolha a nova data e o horário.');if((a.d!==d||a.t!==h)&&!studioAdminFits(d,h,Number(sv(a.s).d),id))return err('Escolha uma vaga divulgada que comporte o serviço até '+hm(studioClosing())+'.');if(clash(d,h,sv(a.s).d,id))return err('Esse horário bate com outro atendimento.');if(a.d!==d||a.t!==h)delete a.reminderSent;a.d=d;a.t=h;rsk=null;date=d;save();render()}
 function stk(id,n){const i=estoque().find(x=>x.id===id);i.q=Math.max(0,i.q+n);save();render()}
 function addEst(){const n=V('en2');if(!n)return err('Informe o nome do material.');estoque().push({id:nid(),n,q:+V('eq')||0,m:+V('em')||0,u:V('eu')});save();render()}
 function tgDia(i){const o=S.cfg.off||[0];S.cfg.off=o.includes(i)?o.filter(x=>x!==i):[...o,i];save();render()}
@@ -402,11 +454,14 @@ function studioClosing(){const f=S.cfg.f;return typeof f==='string'&&pendingVali
 function studioOpening(){const a=S.cfg.a;return typeof a==='string'&&pendingValidTime(a)?mins(a):8*60}
 function studioNow(){const vals=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(({type,value})=>[type,value]));return {day:vals.year+'-'+vals.month+'-'+vals.day,minute:Number(vals.hour)*60+Number(vals.minute)}}
 function studioFits(d,t,dur,now=studioNow()){
- if(!pendingValidDate(d)||!pendingValidTime(t)||!Number.isFinite(dur)||dur<=0||d<now.day||offDay(d))return false;
+ if(!pendingValidDate(d)||!pendingValidTime(t)||!Number.isFinite(dur)||dur<=0||d<now.day||studioClosed(d))return false;
+ const published=studioPublished(d);if(published&&!published.includes(t))return false;
  const start=mins(t);return start>=studioOpening()&&start+dur<=studioClosing()&&(d!==now.day||start>=now.minute)&&!clash(d,t,dur);
 }
+function studioAdminFits(d,t,dur,id){const rule=studioPublished(d);if(!rule)return true;const start=mins(t);return rule.includes(t)&&Number.isFinite(dur)&&dur>0&&start>=studioOpening()&&start+dur<=studioClosing()&&!clash(d,t,dur,id)}
 function studioSlots(d,dur,step=30,now=studioNow()){
- if(!pendingValidDate(d)||!Number.isFinite(dur)||dur<=0||d<now.day||offDay(d))return [];
+ if(!pendingValidDate(d)||!Number.isFinite(dur)||dur<=0||d<now.day||studioClosed(d))return [];
+ const published=studioPublished(d);if(published)return published.filter(t=>studioFits(d,t,dur,now));
  const last=studioClosing()-dur,opening=studioOpening(),candidates=[];
  for(let m=opening;m<=last;m+=step)candidates.push(m);
  if(last>=opening&&!candidates.includes(last))candidates.push(last);
@@ -436,10 +491,10 @@ function pendingToAgenda(id){
  const list=pendingRows(),a=list.find(x=>x.id===id);if(!a)return;
  const d=V('pd_day_'+id),t=V('pd_time_'+id),s=S.svc.find(x=>String(x.id)===V('pd_svc_'+id));const show=m=>{$('#pd_hint_'+id).textContent=m};
  if(!pendingValidDate(d)||!pendingValidTime(t)||!s)return show('Informe o dia, o horário e o serviço.');
- if(!studioFits(d,t,Number(s.d))){if(clash(d,t,Number(s.d)))return show('Esse horário bate com outro atendimento. Escolha outro.');return show('Escolha um horário futuro, em dia de atendimento, que termine até '+hm(studioClosing())+'.')}
+ if(!studioFits(d,t,Number(s.d))){const published=studioPublished(d);if(published&&!published.includes(t))return show(published.length?'Escolha um dos horários divulgados para esse dia.':'Agenda fechada para novos horários neste dia.');if(clash(d,t,Number(s.d)))return show('Esse horário bate com outro atendimento. Escolha outro.');return show('Escolha um horário futuro, em dia de atendimento, que termine até '+hm(studioClosing())+'.')}
  const phone=pendingPhone(a.p);let c=S.cli.find(x=>pendingCanon(x.n)===pendingCanon(a.n)&&(!phone||!x.t||pendingPhone(x.t)===phone));
  if(!c){c={id:pendingNewId(S.cli),n:a.n,t:a.p,o:'',b:''};S.cli.push(c)}else if(a.p&&!c.t)c.t=a.p;
- S.ap.push({id:pendingNewId(S.ap),d,t,c:c.id,s:s.id,st:'agendado'});S.pendingBookings=list.filter(x=>x.id!==id);pendingEdit=null;date=d;tab='ag';save();render();
+ S.ap.push({id:pendingNewId(S.ap),d,t,c:c.id,s:s.id,st:'agendado'});S.pendingBookings=list.filter(x=>x.id!==id);pendingEdit=null;date=d;tab='ag';agSection='day';save();render();
 }
 function pendingView(){
  const rows=pendingRows().filter(x=>x&&Number.isSafeInteger(x.id)&&typeof x.n==='string'&&typeof x.p==='string'&&typeof x.s==='string'&&typeof x.d==='string').slice().sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n,'pt-BR'));
@@ -489,19 +544,7 @@ mes(){
  <div class="card"><h3>Dia a dia</h3><div class="bars2">${ent.map((v,i)=>`<div class="d"><i style="height:${v/mx*100}%;background:var(--ok)"></i><i style="height:${sai[i]/mx*100}%;background:var(--no)"></i></div>`).join('')}</div><small>Verde: entrou · vermelho: saiu · dias 1 a ${nd}</small></div>
  <div class="card"><h3>Últimos 6 meses</h3>${six.map(([k,a,b])=>`<div style="margin:8px 0"><div class="row"><small>${mn(k).slice(0,3)}/${k.slice(2,4)}</small><small>entrou ${R(a)} · saiu ${R(b)}</small></div><div class="hb"><div style="width:${a/m6*100}%;background:var(--ok)"></div></div><div class="hb"><div style="width:${b/m6*100}%;background:var(--no)"></div></div></div>`).join('')}</div>
  <div class="card"><h3>Entrou por forma de pagamento</h3>${PG.map(p=>`<div class="row"><span>${p}</span><small>${R(sum(e.filter(a=>a.pg===p)))}</small></div>`).join('')}</div>`},
-ag: function(){
-const l=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),prev=l.filter(a=>a.st!=='cancelado').reduce((s,a)=>s+(a.v??sv(a.s).p),0);
- return `<h2>Agenda</h2><div class="row"><button class="ic" onclick="mv(-1)">‹</button><input type="date" value="${date}" onchange="date=this.value;render()"><button class="ic" onclick="mv(1)">›</button></div>${agExtra()}
- <div class="kpi" style="margin:12px 0"><div><b>${l.filter(a=>a.st!=='cancelado').length}</b><small>Atendimentos</small></div><div><b>${R(prev)}</b><small>Previsto</small></div><div><b>${R(sum(l.filter(a=>a.st==='concluido')))}</b><small>Recebido</small></div></div>
- ${l.map(a=>{const s=sv(a.s),c=cl(a.c);
- return `<div class="card"><div class="row"><div><b>${a.t}</b> – ${hm(mins(a.t)+s.d)} · ${esc(c.n)}<br><small>${esc(s.n)} · ${R(a.v??s.p)}${a.pg?' · '+a.pg:''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${a.st}">${a.st}</span></div>
- ${a.st==='agendado'?(rsk===a.id?`<div class="g3" style="grid-template-columns:1fr 1fr"><input id="rd_${a.id}" type="date" value="${a.d}"><input id="rh_${a.id}" type="time" value="${a.t}"></div><p class="m" id="er"></p><div class="acts"><button onclick="resched(${a.id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===a.id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${a.id},'concluido','${p}')">${p}</button>`).join('')}</div>`:
- ` ${reminderActions(a)}<div class="acts"><button onclick="ask=${a.id};render()">✓ Concluir</button><button onclick="rsk=${a.id};render()">↻ Remarcar</button><button class="g" onclick="setSt(${a.id},'cancelado')">Cancelar</button></div>`):(a.st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${a.id})">✕ Remover da agenda</button></div>`)}</div>`}).join('')||'<p class="m">Nenhum horário neste dia.</p>'}
- <div class="card"><h3>Novo horário</h3>
- <input id="an" list="cls" placeholder="Nome da cliente"><datalist id="cls">${S.cli.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
- <input id="at" type="tel" placeholder="Telefone com DDD (opcional)">
- <select id="as">${svo()}</select><input id="ah" type="time" value="09:00">
- <p class="m" id="er"></p><button class="b" onclick="addAp()">Marcar</button></div>`},
+ag(){return agNav()+(agSection==='free'?agFree():agSection==='new'?agNew():agRows())},
 cli(){
  const t=today(),due=[],mo=t.slice(5,7);
  S.cli.forEach(c=>{const l=S.ap.filter(a=>a.c==c.id&&a.st==='concluido').sort((a,b)=>b.d.localeCompare(a.d))[0];if(!l)return;const s=sv(l.s);
@@ -550,10 +593,10 @@ function render(){
  $('#v').innerHTML=(MAIN.includes(tab)?'':'<button class="back" onclick="tab=\'mais\';render()">‹ Mais</button>')+views[tab]();
 }
 function findCli(n,t){let c=S.cli.find(x=>x.n.toLowerCase()===n.toLowerCase());if(!c){c={id:nid(),n,t:t||'',o:'',b:''};S.cli.push(c)}else if(t&&!c.t)c.t=t;return c}
-function addAp(){const n=V('an'),t=V('ah'),s=+V('as');if(!n||!t)return err('Informe o nome e o horário.');if(clash(date,t,sv(s).d))return err('Esse horário bate com outro atendimento.');
- const c=findCli(n,V('at'));S.ap.push({id:nid(),d:date,t,c:c.id,s,st:'agendado'});save();render()}
+function addAp(){const n=V('an'),t=V('ah'),s=+V('as');if(!n||!pendingValidTime(t)||!S.svc.some(x=>x.id==s))return err('Informe cliente, serviço e horário.');if(clash(date,t,sv(s).d))return err('Esse horário bate com outro atendimento.');if(!studioAdminFits(date,t,Number(sv(s).d)))return err('Escolha uma vaga divulgada que comporte o serviço até '+hm(studioClosing())+'.');
+ const c=findCli(n,V('at'));S.ap.push({id:pendingNewId(S.ap),d:date,t,c:c.id,s,st:'agendado'});agSection='day';agDraftTime='';save();render()}
 function setSt(id,st,pg){const a=S.ap.find(x=>x.id===id);a.st=st;if(st==='concluido'){a.v=sv(a.s).p;a.pg=pg}ask=null;save();render()}
-const mv=n=>{date=addD(date,n);render()};
+const mv=n=>agGo(addD(date,n));
 const upd=(id,k,v)=>{cl(id)[k]=v;save()};
 const us=(id,k,v)=>{sv(id)[k]=v;save()};
 function addSv(){if(!V('sn'))return;S.svc.push({id:nid(),n:V('sn'),p:+V('sp')||0,d:+V('sd')||30,r:+V('sr')||0});save();render()}
