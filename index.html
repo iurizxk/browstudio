@@ -276,10 +276,12 @@ function agExtra(){
  const t=today(),now=hm(new Date().getHours()*60+new Date().getMinutes());let h='';
  if(offDay(date))h+='<p class="m">🌿 Dia de folga: você marcou este dia como sem atendimento.</p>';
  if(date===t){
+  const reminders=S.ap.filter(a=>a.d===t&&a.st==='agendado');
+  if(reminders.length){const sent=reminders.filter(reminderSent).length;h+=`<div class="card"><h3>Lembretes de hoje</h3><div class="row"><span>${reminders.length-sent} pendente(s)</span><small>${sent} de ${reminders.length} marcado(s) como enviado(s)</small></div><p class="m">Envie pelo botão de cada agendamento e marque após enviar.</p></div>`}
   const nx=S.ap.filter(a=>a.d===t&&a.st==='agendado'&&a.t>=now).sort((a,b)=>a.t.localeCompare(b.t))[0];
   if(nx)h+=`<div class="card next"><small>Próxima cliente</small><div><b>${nx.t}</b> · ${esc(cl(nx.c).n)}<br><small>${esc(sv(nx.s).n)}</small></div></div>`;
   const tm=S.ap.filter(a=>a.d===addD(t,1)&&a.st==='agendado').sort((a,b)=>a.t.localeCompare(b.t));
-  if(tm.length)h+=`<div class="card"><h3>Amanhã: ${tm.length} cliente(s)</h3>${tm.map(a=>{const c=cl(a.c),u=waU(c.t,`Olá, ${nome1(c.n)}! Passando para lembrar do seu horário de ${sv(a.s).n} amanhã, ${fd(a.d)}, às ${a.t}, no ${S.cfg.n}. Posso confirmar? 💛`);return `<div class="row"><span><b>${a.t}</b> ${esc(c.n)}</span>${u?`<a class="wa" href="${u}" target="_blank" rel="noopener">💬 Lembrar</a>`:'<small>sem telefone</small>'}</div>`}).join('<hr>')}</div>`;
+  if(tm.length)h+=`<div class="card"><h3>Amanhã: ${tm.length} cliente(s)</h3>${tm.map(a=>{const c=cl(a.c),u=reminderUrl(a);return `<div class="row"><span><b>${a.t}</b> ${esc(c.n)}</span>${u?`<a class="wa" href="${u}" target="_blank" rel="noopener">💬 Lembrar</a>`:'<small>sem telefone</small>'}</div>`}).join('<hr>')}</div>`;
   const lw=estoque().filter(i=>i.q<=i.m);
   if(lw.length)h+=`<div class="card"><h3>📦 Repor em breve</h3><small class="low">${lw.map(i=>esc(i.n)).join(', ')}</small></div>`;
  }
@@ -299,10 +301,23 @@ function genHL(){
  render()}
 function copyHL(){const x=$('#ht'),ok=()=>{$('#er2').textContent='Mensagem copiada.'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x.value).then(ok);else{x.select();document.execCommand('copy');ok()}}
 function openHL(){window.open('https://wa.me/?text='+encodeURIComponent($('#ht').value),'_blank')}
+function reminderUrl(a){
+ const c=S.cli.find(x=>x.id==a.c),s=S.svc.find(x=>x.id==a.s);
+ if(!c||!s||!c.n||!s.n)return '';
+ const p=String(c.t||'').replace(/\D/g,'');
+ if(!/^(?:55)?[1-9]\d(?:9\d{8}|[2-5]\d{7})$/.test(p))return '';
+ const when=a.d===today()?'para hoje':a.d===addD(today(),1)?'para amanhã':'para a data abaixo';
+ const msg=`Bom dia, ${c.n.trim()}! Tudo bem? 💕\n\nPassando para lembrar do seu atendimento agendado ${when}.\n\n✨ Procedimento: ${s.n}\n📅 Data: ${fd(a.d)}\n🕐 Horário: ${a.t}\n\nVocê confirma sua presença?\n\nAguardamos você!\n${S.cfg.n}`;
+ return waU(p,msg);
+}
+function reminderKey(a){return JSON.stringify([a.d,a.t,a.c,a.s,cl(a.c).n,cl(a.c).t,sv(a.s).n])}
+function reminderSent(a){return a.reminderSent?.key===reminderKey(a)}
+function toggleReminder(id){const a=S.ap.find(x=>x.id===id);if(!a||a.st!=='agendado'||!reminderUrl(a))return;if(reminderSent(a))delete a.reminderSent;else a.reminderSent={key:reminderKey(a),at:new Date().toISOString()};save();render()}
+function reminderActions(a){const u=reminderUrl(a);if(!u)return '<p class="m">Lembrete indisponível: confira o telefone com DDD e o serviço cadastrado.</p>';const sent=reminderSent(a);return `<div class="acts"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">💬 ${sent?'Reenviar lembrete':'Enviar lembrete'}</a><button onclick="toggleReminder(${a.id})">${sent?'Desmarcar envio':'Marcar como enviado'}</button></div><small>${sent?'✓ Lembrete marcado como enviado':'Lembrete pendente · confirme o envio após mandar no WhatsApp.'}</small>`}
 function thanks(a){const c=cl(a.c),s=sv(a.s),u=waU(c.t,`Obrigada pela visita, ${nome1(c.n)}! 💛 Foi um prazer cuidar do seu olhar.${s.c?'\n\nCuidados: '+s.c:''}${s.r>0?'\n\nO retorno ideal é em cerca de '+s.r+' dias. Quando quiser, é só me chamar para marcar!':''}`);return u?`<div class="acts"><a href="${u}" target="_blank" rel="noopener">💛 Agradecer e avisar os cuidados</a></div>`:''}
 function metaCard(te){const m=+S.cfg.meta||0,p=m>0?Math.min(100,te/m*100):0;
  return `<div class="card"><h3>Meta do mês</h3>${m>0?`<div class="row"><span>${R(te)} de ${R(m)}</span><small>${Math.round(te/m*100)}%</small></div><div class="goal"><div style="width:${p}%"></div></div><small>${te>=m?'Meta batida! 🎉':'Faltam '+R(m-te)}</small>`:'<p class="m">Defina uma meta em Ajustes para acompanhar aqui.</p>'}<button class="b" onclick="window.print()">🖨️ Imprimir relatório do mês</button></div>`}
-function resched(id){const a=S.ap.find(x=>x.id===id),d=V('rd_'+id),h=V('rh_'+id);if(!d||!h)return err('Escolha a nova data e o horário.');if(clash(d,h,sv(a.s).d,id))return err('Esse horário bate com outro atendimento.');a.d=d;a.t=h;rsk=null;date=d;save();render()}
+function resched(id){const a=S.ap.find(x=>x.id===id),d=V('rd_'+id),h=V('rh_'+id);if(!d||!h)return err('Escolha a nova data e o horário.');if(clash(d,h,sv(a.s).d,id))return err('Esse horário bate com outro atendimento.');if(a.d!==d||a.t!==h)delete a.reminderSent;a.d=d;a.t=h;rsk=null;date=d;save();render()}
 function stk(id,n){const i=estoque().find(x=>x.id===id);i.q=Math.max(0,i.q+n);save();render()}
 function addEst(){const n=V('en2');if(!n)return err('Informe o nome do material.');estoque().push({id:nid(),n,q:+V('eq')||0,m:+V('em')||0,u:V('eu')});save();render()}
 function tgDia(i){const o=S.cfg.off||[0];S.cfg.off=o.includes(i)?o.filter(x=>x!==i):[...o,i];save();render()}
@@ -392,10 +407,10 @@ ag: function(){
 const l=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),prev=l.filter(a=>a.st!=='cancelado').reduce((s,a)=>s+(a.v??sv(a.s).p),0);
  return `<h2>Agenda</h2><div class="row"><button class="ic" onclick="mv(-1)">‹</button><input type="date" value="${date}" onchange="date=this.value;render()"><button class="ic" onclick="mv(1)">›</button></div>${agExtra()}
  <div class="kpi" style="margin:12px 0"><div><b>${l.filter(a=>a.st!=='cancelado').length}</b><small>Atendimentos</small></div><div><b>${R(prev)}</b><small>Previsto</small></div><div><b>${R(sum(l.filter(a=>a.st==='concluido')))}</b><small>Recebido</small></div></div>
- ${l.map(a=>{const s=sv(a.s),c=cl(a.c),u=waU(c.t,`Olá, ${c.n}! Confirmando seu horário de ${s.n} em ${fd(a.d)} às ${a.t} no ${S.cfg.n}. Pode confirmar? 💛`);
+ ${l.map(a=>{const s=sv(a.s),c=cl(a.c);
  return `<div class="card"><div class="row"><div><b>${a.t}</b> – ${hm(mins(a.t)+s.d)} · ${esc(c.n)}<br><small>${esc(s.n)} · ${R(a.v??s.p)}${a.pg?' · '+a.pg:''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${a.st}">${a.st}</span></div>
  ${a.st==='agendado'?(rsk===a.id?`<div class="g3" style="grid-template-columns:1fr 1fr"><input id="rd_${a.id}" type="date" value="${a.d}"><input id="rh_${a.id}" type="time" value="${a.t}"></div><p class="m" id="er"></p><div class="acts"><button onclick="resched(${a.id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===a.id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${a.id},'concluido','${p}')">${p}</button>`).join('')}</div>`:
- `<div class="acts">${u?`<a href="${u}" target="_blank" rel="noopener">💬 Confirmar</a>`:''}<button onclick="ask=${a.id};render()">✓ Concluir</button><button onclick="rsk=${a.id};render()">↻ Remarcar</button><button class="g" onclick="setSt(${a.id},'cancelado')">Cancelar</button></div>`):(a.st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${a.id})">✕ Remover da agenda</button></div>`)}</div>`}).join('')||'<p class="m">Nenhum horário neste dia.</p>'}
+ ` ${reminderActions(a)}<div class="acts"><button onclick="ask=${a.id};render()">✓ Concluir</button><button onclick="rsk=${a.id};render()">↻ Remarcar</button><button class="g" onclick="setSt(${a.id},'cancelado')">Cancelar</button></div>`):(a.st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${a.id})">✕ Remover da agenda</button></div>`)}</div>`}).join('')||'<p class="m">Nenhum horário neste dia.</p>'}
  <div class="card"><h3>Novo horário</h3>
  <input id="an" list="cls" placeholder="Nome da cliente"><datalist id="cls">${S.cli.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
  <input id="at" type="tel" placeholder="Telefone com DDD (opcional)">
