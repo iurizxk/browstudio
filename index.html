@@ -222,6 +222,62 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 #app .theme-swatch.dark{background:#261e1f}
 #app .theme-swatch.pink{background:#efb0cc}
 @media(max-width:380px){#app .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Flores no fundo, foco no conteúdo. */
+@media screen{
+ #app{position:relative;isolation:isolate;--flora-opacity:.43;--flora-size:clamp(300px,36vw,515px);--flora-tile:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20510%20440%22%20fill%3D%22none%22%3E%3Cdefs%3E%3Cg%20id%3D%22flower%22%20stroke%3D%22currentColor%22%20stroke-width%3D%221.2%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M-2%203C-16%2013-26%206-22-5c2-5%208-7%2015-4-8-8-5-20%201-21%206-1%2010%205%2012%2013%206-8%2015-11%2019-5%205%207%200%2014-9%2018%2010%200%2016%204%2015%2010-2%208-12%208-22%205%205%208%203%2016-4%2017-7%201-11-6-7-15%22%2F%3E%3Cpath%20d%3D%22M-2-3q4-6%2010-2m-9%208q6-4%2011-1M4%2010q1%2012%206%2022c9%2017%2025%2026%2048%2031M26%2052c-11%201-23-5-29-15%2014%200%2023%206%2029%2015zm7%203c1-10%207-18%2016-21%200%2012-6%2018-16%2021z%22%2F%3E%3Ccircle%20cx%3D%221%22%20cy%3D%220%22%20r%3D%221.4%22%20fill%3D%22currentColor%22%2F%3E%3C%2Fg%3E%3C%2Fdefs%3E%3Cg%20color%3D%22%23cb7396%22%20opacity%3D%22.52%22%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(45%2094)%20rotate(-25)%20scale(1.05)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(453%2037)%20rotate(48)%20scale(.95)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(415%20331)%20rotate(110)%20scale(1.18)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(74%20371)%20rotate(-74)%20scale(.85)%22%2F%3E%3Cuse%20href%3D%22%23flower%22%20transform%3D%22translate(249%20192)%20rotate(152)%20scale(.58)%22%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%22%23d68da6%22%20stroke-width%3D%22.85%22%20opacity%3D%22.55%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M110%2091v12m-6-6h12m278-29v9m-4-4h8M48%20283v11m-5-6h10m292%2082v11m-5-5h10M303%2052v9m-4-4h8%22%2F%3E%3Cpath%20d%3D%22M144%20302q2%201%200%203m236-137q2%201%200%203M20%2045q2%201%200%203m178%20360q2%201%200%203m290-191q2%201%200%203%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
+ #app::before{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background-image:var(--flora-tile);background-size:var(--flora-size) auto;background-position:center 8px;opacity:var(--flora-opacity)}
+ #app[data-theme="pink"]{--flora-opacity:.49}
+ #app[data-theme="dark"]{--flora-opacity:.28}
+ @media(prefers-color-scheme:dark){#app:not([data-theme]){--flora-opacity:.28}}
+ #app header{min-height:108px;box-shadow:none;background:linear-gradient(120deg,var(--card),var(--panel-tint))}
+ #app header::before{background-size:min(260px,49%) auto,100% auto;opacity:.65}
+ #app header::after{height:1px;opacity:.48}
+ #app main>h2::before,#app .ag-head h2::before{width:6px;height:6px;opacity:.62;margin-right:1px}
+ #app .card{background:var(--card);box-shadow:var(--soft-shadow)}
+ #app .card:has(>h3){border-top-color:var(--bd)}
+ #app .login-card{max-width:430px;margin:clamp(14px,4vw,36px) auto 0;padding:clamp(16px,4vw,30px);border-top:2px solid var(--sal);text-align:left}
+ #app .login-title{text-align:center;margin:0 0 12px}
+ #app .login-title svg,#app .empty-icon{width:38px;height:38px;color:var(--acx);stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+ #app .login-title h1{font:600 clamp(29px,6vw,39px)/1.03 "Cormorant Garamond",Georgia,serif;letter-spacing:-.02em;margin:4px 0}
+ #app .login-title p{margin:5px 0 15px}
+ #app .login-card label{display:block;margin-top:7px}
+ #app .studio-empty{text-align:center;padding-block:clamp(19px,5vw,34px)}
+ #app .studio-empty b{display:block;color:var(--tx);font-weight:550}
+ #app .studio-empty p{margin:4px auto 0;max-width:35ch}
+ #app .empty-icon{width:33px;height:33px;margin:0 0 4px}
+ #app .ag-timeline{position:relative;padding-left:12px}
+ #app .ag-timeline::before{content:"";position:absolute;top:10px;bottom:10px;left:2px;width:1px;background:var(--bd)}
+ #app .ag-timeline>.ag-ap{position:relative}
+ #app .ag-timeline>.ag-ap::before{content:"";position:absolute;width:6px;height:6px;top:31px;left:-14px;border-radius:50%;background:var(--sal)}
+ #app .ag-card-head{display:grid;grid-template-columns:minmax(55px,74px) minmax(0,1fr) auto;gap:clamp(7px,2vw,17px);align-items:center}
+ #app .ag-card-head .ag-person{min-width:0;overflow-wrap:anywhere}
+ #app .ag-time{display:grid;align-self:stretch;align-content:center;padding-right:7px;border-right:1px solid var(--bd)}
+ #app .ag-time b{font:600 clamp(22px,6vw,30px)/1 "Cormorant Garamond",Georgia,serif;color:var(--acx);font-variant-numeric:tabular-nums}
+ #app .ag-time small{font-size:11px}
+ #app .ag-person b{display:block;line-height:1.22}
+ #app .ag-person small{display:block;margin-top:3px}
+ #app .ag-card-head .tag{justify-self:start}
+ #app .ag-ap .acts{margin-top:10px}
+ #app .ag-ap .acts :is(button,a){min-height:38px}
+ #app .ag-reminders summary{color:var(--mut);font-size:13px}
+ @media(max-width:480px){
+  #app{--flora-size:312px}
+  #app header{min-height:98px}
+  #app header::before{background-size:58% auto,100% auto;opacity:.51}
+  #app .ag-timeline{padding-left:8px}
+  #app .ag-timeline::before{left:1px}
+  #app .ag-timeline>.ag-ap::before{width:5px;height:5px;top:25px;left:-10px}
+  #app .ag-card-head{grid-template-columns:clamp(49px,15vw,62px) minmax(0,1fr) auto;gap:8px}
+  #app .ag-person small{font-size:12px}
+ }
+ @media(max-width:350px){
+  #app .ag-card-head{grid-template-columns:51px minmax(0,1fr)}
+  #app .ag-card-head .tag{grid-column:2}
+  #app .ag-time{grid-row:span 2}
+ }
+}
+
 </style>
 </head>
 <body>
@@ -354,11 +410,12 @@ async function logout(){
  try{localStorage.removeItem(CK())}catch(e){}
  user=null;loaded=false;syncSt='';S=DEF();gpReset();pendingEdit=null;pendingDate='';tab='pd';render();
 }
-const loginView=()=>`<div class="card" style="max-width:440px;margin:16px auto"><div class="chips"><button class="${authMode==='login'?'on':''}" onclick="authMode='login';render()">Entrar</button><button class="${authMode==='signup'?'on':''}" onclick="authMode='signup';render()">Criar conta</button></div>
- ${authMode==='signup'?'<small>Nome do estúdio (opcional)</small><input id="lg_n" maxlength="60" placeholder="Ex.: Priscila Almeida Studios">':''}
- <small>E-mail</small><input id="lg_e" type="email" autocomplete="username">
- <small>Senha${authMode==='signup'?' (mínimo 6 caracteres)':''}</small><input id="lg_p" type="password" autocomplete="${authMode==='signup'?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')${authMode==='signup'?'signup()':'login()'}">
- <p class="m" id="er"></p><button class="b" onclick="${authMode==='signup'?'signup()':'login()'}">${authMode==='signup'?'Criar conta':'Entrar'}</button></div>`;
+function studioEmpty(kind,title,desc){const icons={agenda:'<rect x="5" y="7" width="22" height="20" rx="4"/><path d="M11 4v6m10-6v6M5 13h22m-14 6 2 2 4-4"/>',pendentes:'<circle cx="16" cy="16" r="11"/><path d="M16 10v6l4 2m2 6 2 2 4-4"/>'};return `<div class="card studio-empty"><svg class="empty-icon" viewBox="0 0 32 32" aria-hidden="true">${icons[kind]||icons.agenda}</svg><b>${esc(title)}</b><p class="m">${esc(desc)}</p></div>`}
+const loginView=()=>`<div class="card login-card"><div class="login-title"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 24c-6 4-11-1-7-6-6-1-6-8 0-9 0-6 7-7 9-1 5-4 10 0 7 5 5 3 3 9-3 9-1 4-4 5-6 2Z"/><path d="M16 23c1-3 2-5 6-6m-6 6c-1-4-2-6-5-7m3 13 2-5"/><circle cx="16" cy="13" r="1.1"/></svg><h1>Acesse seu painel</h1><p class="m">Agenda, clientes e rotina do estúdio num só lugar.</p></div><div class="chips"><button class="${authMode==='login'?'on':''}" onclick="authMode='login';render()">Entrar</button><button class="${authMode==='signup'?'on':''}" onclick="authMode='signup';render()">Criar conta</button></div>
+ ${authMode==='signup'?'<label for="lg_n">Nome do estúdio (opcional)</label><input id="lg_n" maxlength="60" placeholder="Ex.: Priscila Almeida Studios">':''}
+ <label for="lg_e">E-mail</label><input id="lg_e" type="email" autocomplete="username">
+ <label for="lg_p">Senha${authMode==='signup'?' (mínimo 6 caracteres)':''}</label><input id="lg_p" type="password" autocomplete="${authMode==='signup'?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')${authMode==='signup'?'signup()':'login()'}">
+ <p class="m" id="er" role="status"></p><button class="b" onclick="${authMode==='signup'?'signup()':'login()'}">${authMode==='signup'?'Criar conta':'Entrar'}</button></div>`;
 const retryView=()=>`<div class="card"><h3>Não consegui carregar seus dados</h3><p class="m">Parece que a internet falhou. Seus dados estão guardados na nuvem, nada foi perdido.</p>${lastErr?`<p class="m"><small>Detalhe técnico: ${esc(lastErr)}</small></p>`:''}<button class="b" onclick="retry()">Tentar de novo</button></div>`;
 const noSb=()=>`<div class="card"><h3>Sem conexão com o login</h3><p class="m">Não consegui carregar o serviço de login. Confira a internet e tente de novo.</p><button class="b" onclick="location.reload()">Tentar de novo</button></div>`;
 const $=s=>document.querySelector(s),V=id=>$('#'+id).value.trim();
@@ -466,10 +523,10 @@ function studioPublished(d){return Object.prototype.hasOwnProperty.call(STUDIO_S
  function agRows(){
   const rows=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),live=rows.filter(a=>a.st!=='cancelado'),done=live.filter(a=>a.st==='concluido'),open=live.filter(a=>a.st==='agendado'),late=open.filter(a=>!reminderSent(a)).length,cancel=rows.filter(a=>a.st==='cancelado'),scheduled=open.reduce((s,a)=>s+(a.v??sv(a.s).p),0);
   const card=a=>{const s=sv(a.s),c=cl(a.c),id=Number(a.id),st=a.st,label=st==='concluido'?'Concluído':st==='cancelado'?'Cancelado':'Agendado';
-  return `<div class="card ag-ap"><div class="row"><div><b>${esc(a.t)}–${hm(mins(a.t)+Number(s.d))}</b> · ${esc(c.n)}<br><small>${esc(s.n)} · ${R(a.v??s.p)}${a.pg?' · '+esc(a.pg):''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${esc(st)}">${label}</span></div>
-  ${st==='agendado'?(rsk===id?`<div class="pd-fields"><label>Dia<input id="rd_${id}" type="date" value="${esc(a.d)}"></label><label>Horário<input id="rh_${id}" type="time" value="${esc(a.t)}"></label></div><p class="m" id="er" role="status"></p><div class="acts"><button onclick="resched(${id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${id},'concluido','${p}')">${p}</button>`).join('')}<button onclick="ask=null;render()">Voltar</button></div>`:`<div class="acts"><button onclick="ask=${id};render()">Concluir</button><button onclick="rsk=${id};render()">Remarcar</button><button class="g" onclick="if(confirm('Cancelar este atendimento?'))setSt(${id},'cancelado')">Cancelar</button></div><details class="ag-reminders"><summary>${reminderSent(a)?'Lembrete enviado':'Lembrete do WhatsApp'}</summary>${reminderActions(a)}</details>`):st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${id})">Remover da agenda</button></div>`}</div>`};
+  return `<article class="card ag-ap"><div class="ag-card-head"><div class="ag-time"><b>${esc(a.t)}</b><small>até ${hm(mins(a.t)+Number(s.d))}</small></div><div class="ag-person"><b>${esc(c.n)}</b><small>${esc(s.n)} · ${R(a.v??s.p)}${a.pg?' · '+esc(a.pg):''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${esc(st)}">${label}</span></div>
+  ${st==='agendado'?(rsk===id?`<div class="pd-fields"><label>Dia<input id="rd_${id}" type="date" value="${esc(a.d)}"></label><label>Horário<input id="rh_${id}" type="time" value="${esc(a.t)}"></label></div><p class="m" id="er" role="status"></p><div class="acts"><button onclick="resched(${id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${id},'concluido','${p}')">${p}</button>`).join('')}<button onclick="ask=null;render()">Voltar</button></div>`:`<div class="acts"><button onclick="ask=${id};render()">Concluir</button><button onclick="rsk=${id};render()">Remarcar</button><button class="g" onclick="if(confirm('Cancelar este atendimento?'))setSt(${id},'cancelado')">Cancelar</button></div><details class="ag-reminders"><summary>${reminderSent(a)?'Lembrete enviado':'Lembrete do WhatsApp'}</summary>${reminderActions(a)}</details>`):st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${id})">Remover da agenda</button></div>`}</article>`};
   return `${studioClosed(date)?'<p class="m">Agenda fechada para novos horários neste dia.</p>':''}<div class="kpi"><div><b>${live.length}</b><small>Atendimentos</small></div><div><b>${R(scheduled)}</b><small>A receber</small></div><div><b>${R(sum(done))}</b><small>Recebido</small></div></div>
-  <div class="ag-row-title"><h3>Atendimentos do dia</h3><small>${late?late+(late===1?' lembrete pendente':' lembretes pendentes'):open.length?'Lembretes em dia':''}</small></div>${live.length?live.map(card).join(''):'<div class="card"><p class="m">Nenhum atendimento marcado neste dia.</p></div>'}${cancel.length?`<details class="ag-reminders"><summary>Cancelados (${cancel.length})</summary>${cancel.map(card).join('')}</details>`:''}`;
+  <div class="ag-row-title"><h3>Atendimentos do dia</h3><small>${late?late+(late===1?' lembrete pendente':' lembretes pendentes'):open.length?'Lembretes em dia':''}</small></div>${live.length?'<div class="ag-timeline">'+live.map(card).join('')+'</div>':studioEmpty('agenda','Nenhum atendimento neste dia',studioClosed(date)?'A agenda está fechada para novos horários.':'Quando tiver um horário marcado, ele aparece aqui.')}${cancel.length?`<details class="ag-reminders"><summary>Cancelados (${cancel.length})</summary>${cancel.map(card).join('')}</details>`:''}`;
  }
 function copyHL(){const x=$('#ht'),ok=()=>{$('#er2').textContent='Mensagem copiada.'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(x.value).then(ok);else{x.select();document.execCommand('copy');ok()}}
 function openHL(){window.open('https://wa.me/?text='+encodeURIComponent($('#ht').value),'_blank')}
@@ -600,7 +657,7 @@ function pendingToAgenda(id){
 }
 function pendingView(){
  const rows=pendingRows().filter(x=>x&&Number.isSafeInteger(x.id)&&typeof x.n==='string'&&typeof x.p==='string'&&typeof x.s==='string'&&typeof x.d==='string').slice().sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n,'pt-BR'));
- return `<h2>Pendentes <small>(${rows.length})</small></h2><p class="m">Pedidos aguardando data ou horário. Só entram na Agenda depois que você confirmar os dois.</p>${rows.map(a=>{const svc=pendingService(a.s),id=a.id;return `<div class="card"><div class="row"><div><b>${esc(a.n)}</b><br><small>${esc(a.s||'Serviço a definir')} · ${a.d?esc(fd(a.d)):'Data a confirmar'}${a.p?' · '+esc(a.p):''}</small></div><span class="tag agendado">Pendente</span></div><p class="m">${a.t&&pendingValidTime(a.t)?'Horário informado: '+esc(a.t):'Horário faltando'}</p>${pendingEdit===id?(pendingMode==='edit'?pendingEditFields(a):`<div class="pd-fields"><label>Dia<input id="pd_day_${id}" type="date" value="${esc(a.d)}" onchange="pendingPaintSlots(${id})"></label><label>Horário<input id="pd_time_${id}" type="time" value="${a.t&&pendingValidTime(a.t)?esc(a.t):''}" onchange="pendingPaintSlots(${id})"></label></div><label>Serviço<select id="pd_svc_${id}" onchange="pendingPaintSlots(${id})"><option value="">Selecione o serviço</option>${svo(svc?.id)}</select></label><small id="pd_slot_note_${id}" aria-live="polite">Escolha o dia e o serviço para ver os horários livres.</small><div id="pd_slots_${id}" class="pd-slots"></div><p id="pd_hint_${id}" class="m" role="status"></p><div class="acts"><button onclick="pendingToAgenda(${id})">Salvar na agenda</button><button class="g" onclick="pendingStart(null)">Voltar</button></div>`):`<div class="acts"><button onclick="pendingStart(${id})">Definir data e horário</button><button class="g" onclick="pendingStart(${id},'edit')">Editar pendente</button><button class="g" onclick="pendingDrop(${id})">Remover</button></div>`}</div>`}).join('')||'<div class="card"><p class="m">Nenhum atendimento pendente.</p></div>'}
+ return `<h2>Pendentes <small>(${rows.length})</small></h2><p class="m">Pedidos aguardando data ou horário. Só entram na Agenda depois que você confirmar os dois.</p>${rows.map(a=>{const svc=pendingService(a.s),id=a.id;return `<div class="card"><div class="row"><div><b>${esc(a.n)}</b><br><small>${esc(a.s||'Serviço a definir')} · ${a.d?esc(fd(a.d)):'Data a confirmar'}${a.p?' · '+esc(a.p):''}</small></div><span class="tag agendado">Pendente</span></div><p class="m">${a.t&&pendingValidTime(a.t)?'Horário informado: '+esc(a.t):'Horário faltando'}</p>${pendingEdit===id?(pendingMode==='edit'?pendingEditFields(a):`<div class="pd-fields"><label>Dia<input id="pd_day_${id}" type="date" value="${esc(a.d)}" onchange="pendingPaintSlots(${id})"></label><label>Horário<input id="pd_time_${id}" type="time" value="${a.t&&pendingValidTime(a.t)?esc(a.t):''}" onchange="pendingPaintSlots(${id})"></label></div><label>Serviço<select id="pd_svc_${id}" onchange="pendingPaintSlots(${id})"><option value="">Selecione o serviço</option>${svo(svc?.id)}</select></label><small id="pd_slot_note_${id}" aria-live="polite">Escolha o dia e o serviço para ver os horários livres.</small><div id="pd_slots_${id}" class="pd-slots"></div><p id="pd_hint_${id}" class="m" role="status"></p><div class="acts"><button onclick="pendingToAgenda(${id})">Salvar na agenda</button><button class="g" onclick="pendingStart(null)">Voltar</button></div>`):`<div class="acts"><button onclick="pendingStart(${id})">Definir data e horário</button><button class="g" onclick="pendingStart(${id},'edit')">Editar pendente</button><button class="g" onclick="pendingDrop(${id})">Remover</button></div>`}</div>`}).join('')||studioEmpty('pendentes','Tudo em dia por aqui','Os pedidos que ainda precisam de data ou horário ficam nesta lista.')}
  <div class="card"><h3>Novo pendente</h3><label>Dia do atendimento (opcional)<input id="pd_date" type="date" value="${esc(pendingDate)}"></label><label>Horário informado (opcional)<input id="pd_time" type="time"></label><label>Nome<input id="pd_name" maxlength="80" placeholder="Nome da cliente"></label><label>Telefone<input id="pd_phone" type="tel" maxlength="24" placeholder="Telefone com DDD"></label><label>Serviço pedido<input id="pd_service" maxlength="80" list="pd_services" placeholder="Serviço (se souber)"></label><datalist id="pd_services">${S.svc.map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><button class="b" onclick="pendingAdd(false)">Salvar pendente</button><details class="pd-bulk"><summary>Colar lista de clientes</summary><small>Use uma linha por cliente: Nome; telefone; serviço; horário (opcional). Deixe o dia em branco se não estiver confirmado.</small><textarea id="pd_bulk" rows="4" maxlength="6000" aria-label="Lista de clientes"></textarea><button class="b" onclick="pendingAdd(true)">Adicionar lista</button></details><p id="pd_error" class="m" role="status" aria-live="polite"></p></div>`;
 }
 const views={
