@@ -316,16 +316,18 @@ const ICON={pd:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path 
  fin:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
  mais:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>'};
 const fh=h=>{const p=h.split(':');return (+p[0])+'h'+(p[1]==='00'?'':p[1])};
+const STUDIO_LATE_DAY='2026-12-18',STUDIO_LATE_TIME='17:30';
 const STUDIO_SPECIAL_WEEK=Object.freeze({
   '2026-12-14':['14:30','16:30'],
   '2026-12-15':[],
   '2026-12-16':[],
   '2026-12-17':['10:00','10:30','11:30','13:00','13:30','14:00','14:30','15:00','15:30','16:00'],
-  '2026-12-18':['10:00','11:00','12:00','13:30','14:00','14:30','15:00','15:30'],
+  '2026-12-18':['10:00','11:00','12:00','13:30','14:00','14:30','15:00','15:30',STUDIO_LATE_TIME],
   '2026-12-19':[],
   '2026-12-20':['11:30','12:00']
  });
- function studioPublished(d){return Object.prototype.hasOwnProperty.call(STUDIO_SPECIAL_WEEK,d)?STUDIO_SPECIAL_WEEK[d]:null}
+ function studioLateException(d,t){return d===STUDIO_LATE_DAY&&t===STUDIO_LATE_TIME}
+function studioPublished(d){return Object.prototype.hasOwnProperty.call(STUDIO_SPECIAL_WEEK,d)?STUDIO_SPECIAL_WEEK[d]:null}
  function studioClosed(d){const published=studioPublished(d);return published?published.length===0:offDay(d)}
  function weekStart(d){return addD(d,-((new Date(d+'T12:00:00').getDay()+6)%7))}
  const shortDate=d=>fd(d).slice(0,5);
@@ -353,8 +355,8 @@ const STUDIO_SPECIAL_WEEK=Object.freeze({
  function agFree(){
   const svc=agSvc(),days=agFreeData(svc),now=studioNow();const out=days.filter(o=>o.slots.length).map(o=>DOW[new Date(o.d+'T12:00:00').getDay()]+' '+shortDate(o.d)+': '+o.slots.map(fh).join(', '));
   const msg=svc&&out.length?`Oi! Tenho estes horários para ${svc.n} (${svc.d} min):\n\n${out.join('\n')}\n\nQual fica melhor pra você? 💛`:'';
-  return `<div class="card ag-service"><h3>Horários livres da semana</h3><label>Serviço<select aria-label="Serviço para consultar" onchange="agService=this.value;agShareOpen=false;render()">${svc?svo(svc.id):'<option>Nenhum serviço cadastrado</option>'}</select></label><p class="m ag-help">Só aparecem horários em que o serviço inteiro cabe, sem cruzar outro atendimento e terminando até ${hm(studioClosing())}. Toque em um horário para preencher um novo agendamento.</p></div>
-  ${days.map(({d,closed,listed,slots})=>{const past=d<now.day,note=listed&&!closed?'Horários divulgados para este dia.':'';return `<div class="card"><div class="ag-row-title"><h3>${esc(dayLabel(d))}</h3><small>${closed?'Agenda fechada':past?'Dia passado':slots.length?slots.length+(slots.length===1?' horário':' horários'):'Sem vaga para esse serviço'}</small></div>${note?`<small class="m">${note}</small>`:''}${slots.length?`<div class="pd-slots">${slots.map(t=>`<button type="button" onclick="agGo('${d}');agPick('${t}')" aria-label="${t}, ${esc(dayLabel(d))}">${t}</button>`).join('')}</div>`:''}</div>`}).join('')}
+  return `<div class="card ag-service"><h3>Horários livres da semana</h3><label>Serviço<select aria-label="Serviço para consultar" onchange="agService=this.value;agShareOpen=false;render()">${svc?svo(svc.id):'<option>Nenhum serviço cadastrado</option>'}</select></label><p class="m ag-help">Só aparecem horários sem conflito e com término até ${hm(studioClosing())}, salvo exceção indicada. Toque em um horário para preencher um novo agendamento.</p></div>
+  ${days.map(({d,closed,listed,slots})=>{const past=d<now.day,note=slots.includes(STUDIO_LATE_TIME)&&studioLateException(d,STUDIO_LATE_TIME)?'17h30: horário extra nesta sexta.':listed&&!closed?'Horários divulgados para este dia.':'';return `<div class="card"><div class="ag-row-title"><h3>${esc(dayLabel(d))}</h3><small>${closed?'Agenda fechada':past?'Dia passado':slots.length?slots.length+(slots.length===1?' horário':' horários'):'Sem vaga para esse serviço'}</small></div>${note?`<small class="m">${note}</small>`:''}${slots.length?`<div class="pd-slots">${slots.map(t=>`<button type="button" onclick="agGo('${d}');agPick('${t}')" aria-label="${t}, ${esc(dayLabel(d))}">${t}</button>`).join('')}</div>`:''}</div>`}).join('')}
   ${msg?`<div class="card ag-share"><div class="ag-tools"><button onclick="agShareToggle()">${agShareOpen?'Ocultar mensagem':'Preparar mensagem de WhatsApp'}</button></div>${agShareOpen?`<textarea id="ht" rows="8" aria-label="Mensagem de horários livres">${esc(msg)}</textarea><p class="m" id="er2"></p><div class="acts"><button onclick="copyHL()">Copiar</button><button onclick="openHL()">Abrir no WhatsApp</button></div>`:''}</div>`:''}`;
  }
  function agNew(){
@@ -456,9 +458,9 @@ function studioNow(){const vals=Object.fromEntries(new Intl.DateTimeFormat('en-G
 function studioFits(d,t,dur,now=studioNow()){
  if(!pendingValidDate(d)||!pendingValidTime(t)||!Number.isFinite(dur)||dur<=0||d<now.day||studioClosed(d))return false;
  const published=studioPublished(d);if(published&&!published.includes(t))return false;
- const start=mins(t);return start>=studioOpening()&&start+dur<=studioClosing()&&(d!==now.day||start>=now.minute)&&!clash(d,t,dur);
+ const start=mins(t);return start>=studioOpening()&&(start+dur<=studioClosing()||studioLateException(d,t))&&(d!==now.day||start>=now.minute)&&!clash(d,t,dur);
 }
-function studioAdminFits(d,t,dur,id){const rule=studioPublished(d);if(!rule)return true;const start=mins(t);return rule.includes(t)&&Number.isFinite(dur)&&dur>0&&start>=studioOpening()&&start+dur<=studioClosing()&&!clash(d,t,dur,id)}
+function studioAdminFits(d,t,dur,id){const rule=studioPublished(d);if(!rule)return true;const start=mins(t);return rule.includes(t)&&Number.isFinite(dur)&&dur>0&&start>=studioOpening()&&(start+dur<=studioClosing()||studioLateException(d,t))&&!clash(d,t,dur,id)}
 function studioSlots(d,dur,step=30,now=studioNow()){
  if(!pendingValidDate(d)||!Number.isFinite(dur)||dur<=0||d<now.day||studioClosed(d))return [];
  const published=studioPublished(d);if(published)return published.filter(t=>studioFits(d,t,dur,now));
@@ -471,7 +473,7 @@ function pendingPaintSlots(id){
  const box=$('#pd_slots_'+id), caption=$('#pd_slot_note_'+id);if(!box||!caption)return;
  const d=V('pd_day_'+id), t=V('pd_time_'+id), s=S.svc.find(x=>String(x.id)===V('pd_svc_'+id));
  const times=d&&s?studioSlots(d,Number(s.d)):[];
- caption.textContent=!(d&&s)?'Escolha o dia e o serviço para ver os horários livres.':times.length?'Toque num horário livre ou digite outro. O atendimento precisa acabar até '+hm(studioClosing())+'.':'Nenhum horário disponível pra esse serviço nesse dia.';
+ caption.textContent=!(d&&s)?'Escolha o dia e o serviço para ver os horários livres.':times.length?'Toque num horário livre. Término até '+hm(studioClosing())+(d===STUDIO_LATE_DAY&&times.includes(STUDIO_LATE_TIME)?', com exceção das 17h30.':'.'):'Nenhum horário disponível pra esse serviço nesse dia.';
  box.innerHTML=times.map(x=>`<button type="button" aria-pressed="${x===t}" onclick="pendingChooseSlot(${id},'${x}')">${x}</button>`).join('');
 }
 function pendingChooseSlot(id,t){const input=$('#pd_time_'+id);if(!input)return;input.value=t;for(const b of $('#pd_slots_'+id).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent.trim()===t));$('#pd_hint_'+id).textContent='Horário escolhido: '+t+'.';}
