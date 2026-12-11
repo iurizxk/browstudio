@@ -626,7 +626,7 @@ function pendingRows(){if(!Array.isArray(S.pendingBookings))S.pendingBookings=[]
 function pendingCanon(t){return String(t??'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ')}
 function pendingPhone(t){const d=String(t).replace(/\D/g,'');return d.length>11&&d.startsWith('55')?d.slice(2):d}
 function pendingValidDate(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return false;const p=new Date(d+'T12:00:00');return Number.isFinite(+p)&&iso(p)===d}
-function pendingService(text){const key=pendingCanon(text);if(!key)return null;const exact=S.svc.find(x=>pendingCanon(x.n)===key);if(exact)return exact;if(key==='henna'){const ms=S.svc.filter(x=>/\bhenna\b/.test(pendingCanon(x.n)));if(ms.length===1)return ms[0]}return null}
+function pendingService(text){const key=pendingCanon(text);if(!key)return null;const exact=S.svc.find(x=>pendingCanon(x.n)===key);if(exact)return exact;if(['brow','brow laminating','brow laminationg'].includes(key)){const matches=S.svc.filter(x=>pendingCanon(x.n)==='brow lamination');if(matches.length===1)return matches[0]}if(key==='henna'){const ms=S.svc.filter(x=>/\bhenna\b/.test(pendingCanon(x.n)));if(ms.length===1)return ms[0]}return null}
 function pendingValidTime(t){return /^([01]\d|2[0-3]):[0-5]\d$/.test(t)}
 function pendingNotice(msg){const e=$('#pd_error');if(e)e.textContent=msg}
 function pendingKey(o){return JSON.stringify([pendingCanon(o.n),pendingPhone(o.p),o.d,pendingCanon(o.s)])}
@@ -648,7 +648,7 @@ function studioFits(d,t,dur,now=studioNow()){
  const published=studioPublished(d);if(published&&!published.includes(t))return false;
  const start=mins(t);return start>=studioOpening()&&start+dur<=1440&&(start+dur<=studioClosing()||studioLateException(d,t))&&(d!==now.day||start>=now.minute)&&!clash(d,t,dur);
 }
-function studioAdminFits(d,t,dur,id){const rule=studioPublished(d);if(!rule)return !(studioSavedRule(d)?.mode==='regular'&&offDay(d));const start=mins(t);return rule.includes(t)&&Number.isFinite(dur)&&dur>0&&start>=studioOpening()&&start+dur<=1440&&(start+dur<=studioClosing()||studioLateException(d,t))&&!clash(d,t,dur,id)}
+function studioAdminFits(d,t,dur,id){if(!pendingValidDate(d)||!pendingValidTime(t)||!Number.isFinite(dur)||dur<=0||studioClosed(d))return false;const rule=studioPublished(d),start=mins(t),end=start+dur;return (!rule||rule.includes(t))&&start>=studioOpening()&&end<=1440&&(end<=studioClosing()||studioLateException(d,t))&&!clash(d,t,dur,id)}
 function studioSlots(d,dur,step=30,now=studioNow()){
  if(!pendingValidDate(d)||!Number.isFinite(dur)||dur<=0||d<now.day||studioClosed(d))return [];
  const published=studioPublished(d);if(published)return published.filter(t=>studioFits(d,t,dur,now));
@@ -672,23 +672,48 @@ function pendingSaveEdit(id){
  if((d&&!pendingValidDate(d))||(t&&!pendingValidTime(t))){msg.textContent='Confira a data e o horário, ou deixe em branco.';return}
  const next={n,p,s,d,t};
  if(pendingRows().some(o=>o&&o.id!==id&&pendingKey(o)===pendingKey(next))){msg.textContent='Já existe um pendente com esses dados.';return}
- Object.assign(a,next);pendingEdit=null;save();render();pendingNotice('Pendente atualizado. Nenhum horário foi reservado.');
+ const svc=pendingService(s),ready=Boolean(d&&t&&svc),reason=ready?pendingAgendaIssue(d,t,svc):'';
+ if(ready&&!reason)return pendingBook(next,id,svc);
+ Object.assign(a,next);pendingEdit=null;save();render();
+ pendingNotice(ready?'Pendente mantido: '+reason:'Pendente atualizado. Falta '+[!d&&'a data',!t&&'o horário',!svc&&'um serviço cadastrado'].filter(Boolean).join(', ')+'.');
 }
-function pendingEditFields(a){const id=a.id;return `<label>Nome<input id="pd_en_${id}" value="${esc(a.n)}" maxlength="80"></label><label>Telefone<input id="pd_ep_${id}" type="tel" value="${esc(a.p)}" maxlength="24"></label><label>Serviço pedido<input id="pd_es_${id}" value="${esc(a.s)}" maxlength="80" list="pd_services"></label><div class="pd-fields"><label>Data (opcional)<input id="pd_ed_${id}" type="date" value="${esc(a.d)}"></label><label>Horário (opcional)<input id="pd_et_${id}" type="time" value="${a.t&&pendingValidTime(a.t)?esc(a.t):''}"></label></div><p class="m" id="pd_edit_msg_${id}" role="status"></p><div class="acts"><button onclick="pendingSaveEdit(${id})">Salvar alterações</button><button class="g" onclick="pendingStart(null)">Voltar</button></div>`}
+function pendingEditDateSelected(id){
+ const d=V('pd_ed_'+id),t=V('pd_et_'+id),s=pendingService(V('pd_es_'+id));
+ if(d&&t&&s)pendingSaveEdit(id);
+}
+function pendingEditFields(a){const id=a.id;return `<label>Nome<input id="pd_en_${id}" value="${esc(a.n)}" maxlength="80"></label><label>Telefone<input id="pd_ep_${id}" type="tel" value="${esc(a.p)}" maxlength="24"></label><label>Serviço pedido<input id="pd_es_${id}" value="${esc(a.s)}" maxlength="80" list="pd_services"></label><div class="pd-fields"><label>Data (opcional)<input id="pd_ed_${id}" type="date" value="${esc(a.d)}" onchange="pendingEditDateSelected(${id})"></label><label>Horário (opcional)<input id="pd_et_${id}" type="time" value="${a.t&&pendingValidTime(a.t)?esc(a.t):''}"></label></div><p class="m" id="pd_edit_msg_${id}" role="status"></p><div class="acts"><button onclick="pendingSaveEdit(${id})">Salvar alterações</button><button class="g" onclick="pendingStart(null)">Voltar</button></div>`}
 function pendingStart(id,mode='schedule'){pendingEdit=id;pendingMode=mode;render();if(id!==null&&mode==='schedule')pendingPaintSlots(id)}
 function pendingDrop(id){if(!pendingRows().some(x=>x.id===id)||!confirm('Remover este pedido pendente?'))return;S.pendingBookings=pendingRows().filter(x=>x.id!==id);pendingEdit=null;save();render()}
-function pendingToAgenda(id){
- const list=pendingRows(),a=list.find(x=>x.id===id);if(!a)return;
- const d=V('pd_day_'+id),t=V('pd_time_'+id),s=S.svc.find(x=>String(x.id)===V('pd_svc_'+id));const show=m=>{$('#pd_hint_'+id).textContent=m};
- if(!pendingValidDate(d)||!pendingValidTime(t)||!s)return show('Informe o dia, o horário e o serviço.');
- if(!studioFits(d,t,Number(s.d))){const published=studioPublished(d);if(published&&!published.includes(t))return show(published.length?'Escolha um dos horários divulgados para esse dia.':'Agenda fechada para novos horários neste dia.');if(clash(d,t,Number(s.d)))return show('Esse horário bate com outro atendimento. Escolha outro.');return show('Escolha um horário futuro, em dia de atendimento, que termine até '+hm(studioClosing())+'.')}
+function pendingAgendaIssue(d,t,s){
+ if(!pendingValidDate(d)||!pendingValidTime(t)||!s)return 'Informe o dia, o horário e o serviço.';
+ const dur=Number(s.d),price=Number(s.p),published=studioPublished(d);
+ if(!Number.isFinite(price)||price<0||s.p===null||s.p===''||s.p===undefined)return 'Confira o preço cadastrado para esse serviço.';
+ if(!Number.isFinite(dur)||dur<=0)return 'Confira a duração cadastrada para esse serviço.';
+ if(studioClosed(d))return 'Agenda fechada para novos horários neste dia.';
+ if(published&&!published.includes(t))return 'Escolha um dos horários divulgados para esse dia.';
+ if(clash(d,t,dur))return 'Esse horário bate com outro atendimento. Escolha outro.';
+ if(!studioAdminFits(d,t,dur))return 'Escolha um horário dentro do expediente que termine até '+hm(studioClosing())+'.';
+ return '';
+}
+function pendingBook(a,id,s){
+ const list=pendingRows();if(!list.some(x=>x.id===id))return;
  const phone=pendingPhone(a.p);let c=S.cli.find(x=>pendingCanon(x.n)===pendingCanon(a.n)&&(!phone||!x.t||pendingPhone(x.t)===phone));
  if(!c){c={id:pendingNewId(S.cli),n:a.n,t:a.p,o:'',b:''};S.cli.push(c)}else if(a.p&&!c.t)c.t=a.p;
- S.ap.push({id:pendingNewId(S.ap),d,t,c:c.id,s:s.id,st:'agendado'});S.pendingBookings=list.filter(x=>x.id!==id);pendingEdit=null;date=d;tab='ag';agSection='day';save();render();
+ S.ap.push({id:pendingNewId(S.ap),d:a.d,t:a.t,c:c.id,s:s.id,v:Number(s.p),st:'agendado'});
+ S.pendingBookings=list.filter(x=>x.id!==id);pendingEdit=null;date=a.d;tab='ag';agSection='day';save();render();
 }
+function pendingToAgenda(id,automatic=false){
+ const a=pendingRows().find(x=>x.id===id);if(!a)return;
+ const d=V('pd_day_'+id),t=V('pd_time_'+id),s=S.svc.find(x=>String(x.id)===V('pd_svc_'+id));
+ if(automatic&&(!pendingValidDate(d)||!pendingValidTime(t)||!s))return;
+ const reason=pendingAgendaIssue(d,t,s);
+ if(reason){$('#pd_hint_'+id).textContent=reason;return}
+ pendingBook({...a,d,t},id,s);
+}
+function pendingDateSelected(id){pendingPaintSlots(id);pendingToAgenda(id,true)}
 function pendingView(){
  const rows=pendingRows().filter(x=>x&&Number.isSafeInteger(x.id)&&typeof x.n==='string'&&typeof x.p==='string'&&typeof x.s==='string'&&typeof x.d==='string').slice().sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n,'pt-BR'));
- return `<h2>Pendentes <small>(${rows.length})</small></h2><p class="m">Pedidos aguardando data ou horário. Só entram na Agenda depois que você confirmar os dois.</p>${rows.map(a=>{const svc=pendingService(a.s),id=a.id;return `<div class="card"><div class="row"><div><b>${esc(a.n)}</b><br><small>${esc(a.s||'Serviço a definir')} · ${a.d?esc(fd(a.d)):'Data a confirmar'}${a.p?' · '+esc(a.p):''}</small></div><span class="tag agendado">Pendente</span></div><p class="m">${a.t&&pendingValidTime(a.t)?'Horário informado: '+esc(a.t):'Horário faltando'}</p>${pendingEdit===id?(pendingMode==='edit'?pendingEditFields(a):`<div class="pd-fields"><label>Dia<input id="pd_day_${id}" type="date" value="${esc(a.d)}" onchange="pendingPaintSlots(${id})"></label><label>Horário<input id="pd_time_${id}" type="time" value="${a.t&&pendingValidTime(a.t)?esc(a.t):''}" onchange="pendingPaintSlots(${id})"></label></div><label>Serviço<select id="pd_svc_${id}" onchange="pendingPaintSlots(${id})"><option value="">Selecione o serviço</option>${svo(svc?.id)}</select></label><small id="pd_slot_note_${id}" aria-live="polite">Escolha o dia e o serviço para ver os horários livres.</small><div id="pd_slots_${id}" class="pd-slots"></div><p id="pd_hint_${id}" class="m" role="status"></p><div class="acts"><button onclick="pendingToAgenda(${id})">Salvar na agenda</button><button class="g" onclick="pendingStart(null)">Voltar</button></div>`):`<div class="acts"><button onclick="pendingStart(${id})">Definir data e horário</button><button class="g" onclick="pendingStart(${id},'edit')">Editar pendente</button><button class="g" onclick="pendingDrop(${id})">Remover</button></div>`}</div>`}).join('')||studioEmpty('pendentes','Tudo em dia por aqui','Os pedidos que ainda precisam de data ou horário ficam nesta lista.')}
+ return `<h2>Pendentes <small>(${rows.length})</small></h2><p class="m">Ao informar a data de um pedido que já tem horário e serviço, ele vai direto para a Agenda com o preço cadastrado.</p>${rows.map(a=>{const svc=pendingService(a.s),id=a.id;return `<div class="card"><div class="row"><div><b>${esc(a.n)}</b><br><small>${esc(a.s||'Serviço a definir')} · ${a.d?esc(fd(a.d)):'Data a confirmar'}${a.p?' · '+esc(a.p):''}</small></div><span class="tag agendado">Pendente</span></div><p class="m">${a.t&&pendingValidTime(a.t)?'Horário informado: '+esc(a.t):'Horário faltando'}</p>${pendingEdit===id?(pendingMode==='edit'?pendingEditFields(a):`<div class="pd-fields"><label>Dia<input id="pd_day_${id}" type="date" value="${esc(a.d)}" onchange="pendingDateSelected(${id})"></label><label>Horário<input id="pd_time_${id}" type="time" value="${a.t&&pendingValidTime(a.t)?esc(a.t):''}" onchange="pendingPaintSlots(${id})"></label></div><label>Serviço<select id="pd_svc_${id}" onchange="pendingPaintSlots(${id})"><option value="">Selecione o serviço</option>${svo(svc?.id)}</select></label><small id="pd_slot_note_${id}" aria-live="polite">Escolha o dia e o serviço para ver os horários livres.</small><div id="pd_slots_${id}" class="pd-slots"></div><p id="pd_hint_${id}" class="m" role="status"></p><div class="acts"><button onclick="pendingToAgenda(${id})">Salvar na agenda</button><button class="g" onclick="pendingStart(null)">Voltar</button></div>`):`<div class="acts"><button onclick="pendingStart(${id})">Definir data e horário</button><button class="g" onclick="pendingStart(${id},'edit')">Editar pendente</button><button class="g" onclick="pendingDrop(${id})">Remover</button></div>`}</div>`}).join('')||studioEmpty('pendentes','Tudo em dia por aqui','Os pedidos que ainda precisam de data ou horário ficam nesta lista.')}
  <div class="card"><h3>Novo pendente</h3><label>Dia do atendimento (opcional)<input id="pd_date" type="date" value="${esc(pendingDate)}"></label><label>Horário informado (opcional)<input id="pd_time" type="time"></label><label>Nome<input id="pd_name" maxlength="80" placeholder="Nome da cliente"></label><label>Telefone<input id="pd_phone" type="tel" maxlength="24" placeholder="Telefone com DDD"></label><label>Serviço pedido<input id="pd_service" maxlength="80" list="pd_services" placeholder="Serviço (se souber)"></label><datalist id="pd_services">${S.svc.map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><button class="b" onclick="pendingAdd(false)">Salvar pendente</button><details class="pd-bulk"><summary>Colar lista de clientes</summary><small>Use uma linha por cliente: Nome; telefone; serviço; horário (opcional). Deixe o dia em branco se não estiver confirmado.</small><textarea id="pd_bulk" rows="4" maxlength="6000" aria-label="Lista de clientes"></textarea><button class="b" onclick="pendingAdd(true)">Adicionar lista</button></details><p id="pd_error" class="m" role="status" aria-live="polite"></p></div>`;
 }
 const views={
