@@ -18,7 +18,7 @@
 body{margin:0}
 [hidden]{display:none!important}
 #app{--bg:#FBF8F6;--card:#fff;--tx:#33262A;--mut:#7C6C69;--ac:#A9625A;--ac2:#F5E8E4;--acx:#A9625A;--on:#fff;--bd:#EADFDB;--ok:#4F8A68;--no:#B5473F;--okbg:#EAF4EE;--nobg:#FBEDEB;--vbg:#FBEFD5;--vtx:#8A5B00;--sal:#E7A090;--inp:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){#app:not([data-theme="light"]){--bg:#1C1617;--card:#261E1F;--tx:#F3EBE8;--mut:#B3A29E;--ac:#DDA094;--ac2:#352A2B;--acx:#DDA094;--on:#2B1916;--bd:#3A2F30;--ok:#7FBF9B;--no:#E58A82;--okbg:#1F2E26;--nobg:#38211F;--vbg:#3A3020;--vtx:#E8C98A;--sal:#C9857A;--inp:#1C1617;color-scheme:dark}}
+@media(prefers-color-scheme:dark){#app:not([data-theme]){--bg:#1C1617;--card:#261E1F;--tx:#F3EBE8;--mut:#B3A29E;--ac:#DDA094;--ac2:#352A2B;--acx:#DDA094;--on:#2B1916;--bd:#3A2F30;--ok:#7FBF9B;--no:#E58A82;--okbg:#1F2E26;--nobg:#38211F;--vbg:#3A3020;--vtx:#E8C98A;--sal:#C9857A;--inp:#1C1617;color-scheme:dark}}
 #app[data-theme="dark"]{--bg:#1C1617;--card:#261E1F;--tx:#F3EBE8;--mut:#B3A29E;--ac:#DDA094;--ac2:#352A2B;--acx:#DDA094;--on:#2B1916;--bd:#3A2F30;--ok:#7FBF9B;--no:#E58A82;--okbg:#1F2E26;--nobg:#38211F;--vbg:#3A3020;--vtx:#E8C98A;--sal:#C9857A;--inp:#1C1617;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 #app *{box-sizing:border-box}
@@ -153,7 +153,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
  display:flow-root;min-height:100dvh;padding-inline:clamp(12px,3vw,28px);
 }
 @media(prefers-color-scheme:dark){
- #app:not([data-theme="light"]){--page-glow:rgba(158,76,76,.19);--panel-glow:rgba(172,91,88,.21);--panel-tint:#2e2125;--soft-shadow:0 9px 25px rgba(12,4,7,.20);--dock-shadow:0 10px 34px rgba(10,3,5,.47);--filter-surface:rgba(36,26,29,.96)}
+ #app:not([data-theme]){--page-glow:rgba(158,76,76,.19);--panel-glow:rgba(172,91,88,.21);--panel-tint:#2e2125;--soft-shadow:0 9px 25px rgba(12,4,7,.20);--dock-shadow:0 10px 34px rgba(10,3,5,.47);--filter-surface:rgba(36,26,29,.96)}
 }
 #app[data-theme="dark"]{--page-glow:rgba(158,76,76,.19);--panel-glow:rgba(172,91,88,.21);--panel-tint:#2e2125;--soft-shadow:0 9px 25px rgba(12,4,7,.20);--dock-shadow:0 10px 34px rgba(10,3,5,.47);--filter-surface:rgba(36,26,29,.96)}
 #app header,#app main{max-width:820px}
@@ -204,10 +204,47 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 }
 @media(prefers-reduced-motion:reduce){#app :is(button,.acts a,summary){transition:none}}
 }
+#app[data-theme="pink"]{
+ --bg:#f8e2eb;--card:#fff3f8;--tx:#3d2130;--mut:#70485c;--ac:#96335e;--ac2:#f5dce7;--acx:#96335e;--on:#fff;
+ --bd:#ddb1c5;--ok:#28694f;--no:#922f44;--okbg:#e3f3ea;--nobg:#fce3e8;--vbg:#fbe9ce;--vtx:#765024;--sal:#cf6f97;--inp:#fff9fc;
+ --page-glow:rgba(202,79,135,.22);--panel-glow:rgba(225,142,178,.39);--panel-tint:#fbdbe9;
+ --soft-shadow:0 8px 26px rgba(116,49,79,.10);--dock-shadow:0 10px 32px rgba(116,49,79,.15);--filter-surface:rgba(255,238,246,.97);
+ color-scheme:light
+}
+#app .theme-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+#app .theme-choice{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;min-height:66px;padding:8px 4px;background:var(--inp);color:var(--tx);border:1px solid var(--bd);border-radius:12px;text-align:center;cursor:pointer}
+#app .theme-choice input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#app .theme-choice:has(input:checked){background:var(--ac2);border-color:var(--ac);font-weight:600}
+#app .theme-choice:has(input:focus-visible){outline:2px solid var(--ac);outline-offset:2px}
+#app .theme-swatch{width:34px;height:18px;border:1px solid rgba(120,77,84,.45);border-radius:5px}
+#app .theme-swatch.auto{background:linear-gradient(115deg,#f8f0eb 48%,#292126 50%)}
+#app .theme-swatch.light{background:#fbf8f6}
+#app .theme-swatch.dark{background:#261e1f}
+#app .theme-swatch.pink{background:#efb0cc}
+@media(max-width:380px){#app .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <div id="app">
+<script>
+const STUDIO_THEME_KEY='priscila-studio.theme';
+const STUDIO_THEMES=[['auto','Sistema'],['light','Claro'],['dark','Escuro'],['pink','Rosa']];
+const studioThemeMedia=typeof matchMedia==='function'?matchMedia('(prefers-color-scheme: dark)'):null;
+let studioTheme='auto';
+try{const saved=localStorage.getItem(STUDIO_THEME_KEY);if(STUDIO_THEMES.some(([key])=>key===saved))studioTheme=saved}catch(e){}
+function applyStudioTheme(){
+ const root=document.getElementById('app'),meta=document.querySelector('meta[name="theme-color"]');
+ if(studioTheme==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',studioTheme);
+ if(meta)meta.content=studioTheme==='pink'?'#f8e2eb':studioTheme==='dark'||(studioTheme==='auto'&&studioThemeMedia?.matches)?'#1c1617':'#fcf8f6';
+}
+function setStudioTheme(next){
+ if(!STUDIO_THEMES.some(([key])=>key===next))return;
+ studioTheme=next;let persisted=true;try{localStorage.setItem(STUDIO_THEME_KEY,next)}catch(e){persisted=false}
+ applyStudioTheme();
+ const status=document.getElementById('theme_status');if(status)status.textContent=persisted?'Tema salvo neste aparelho.':'Tema aplicado nesta aba. O navegador não conseguiu guardar a escolha.';
+}
+applyStudioTheme();studioThemeMedia?.addEventListener?.('change',()=>{if(studioTheme==='auto')applyStudioTheme()});
+</script>
 <header id="hd"></header>
 <nav id="nav"></nav>
 <main id="v"></main>
@@ -642,7 +679,7 @@ est(){const l=estoque();return `<h2>Estoque</h2><p class="m">Materiais do dia a 
  ${l.map(i=>`<div class="card row"><div><b>${esc(i.n)}</b><br><small class="${i.q<=i.m?'low':''}">${i.q} ${esc(i.u||'un')} · mínimo ${i.m}${i.q<=i.m?' · repor!':''}</small></div><div class="stp"><button onclick="stk(${i.id},-1)">−</button><b>${i.q}</b><button onclick="stk(${i.id},1)">+</button><button class="x" onclick="del('est',${i.id})">✕</button></div></div>`).join('')||'<p class="m">Nada cadastrado ainda. Comece por henna, linha e cera.</p>'}
  <div class="card"><h3>Novo material</h3><input id="en2" placeholder="Ex.: henna castanha"><div class="g3"><input id="eq" type="number" placeholder="Quantidade"><input id="em" type="number" placeholder="Mínimo"><input id="eu" placeholder="Unidade"></div><p class="m" id="er"></p><button class="b" onclick="addEst()">Adicionar material</button></div>`},
 cfg(){
- return `<h2>Ajustes</h2><div class="card"><h3>Estúdio</h3><small>Nome</small><input value="${esc(S.cfg.n)}" onchange="S.cfg.n=this.value.trim()||'Priscila Almeida Studios';save();render()">
+ return `<h2>Ajustes</h2><div class="card"><h3>Aparência</h3><p class="m">Escolha a cor do painel. A preferência vale só pra este aparelho.</p><div class="theme-grid" role="radiogroup" aria-label="Tema do painel">${STUDIO_THEMES.map(([key,label])=>`<label class="theme-choice"><input type="radio" name="studio-theme" value="${key}" ${studioTheme===key?'checked':''} onchange="setStudioTheme(this.value)"><span class="theme-swatch ${key}" aria-hidden="true"></span><span>${label}</span></label>`).join('')}</div><small id="theme_status" role="status" aria-live="polite"></small></div><div class="card"><h3>Estúdio</h3><small>Nome</small><input value="${esc(S.cfg.n)}" onchange="S.cfg.n=this.value.trim()||'Priscila Almeida Studios';save();render()">
  <div class="g3"><label>Abre<input type="time" value="${S.cfg.a}" onchange="S.cfg.a=this.value;save()"></label><label>Fecha<input type="time" max="17:00" value="${hm(studioClosing())}" onchange="if(this.value){S.cfg.f=hm(Math.min(mins(this.value),1020));this.value=S.cfg.f;save()}"></label></div></div>
  <div class="card"><h3>Rotina</h3><small>Dias em que você não atende</small><div class="dias">${DOW.map((n,i)=>`<button class="${(S.cfg.off||[0]).includes(i)?'on':''}" onclick="tgDia(${i})">${n}</button>`).join('')}</div><small>Meta de faturamento por mês (R$)</small><input type="number" value="${S.cfg.meta||''}" placeholder="Ex.: 4000" onchange="S.cfg.meta=+this.value||0;save()"></div>
  ${legacyOk()?`<div class="card"><h3>Dados antigos deste aparelho</h3><p class="m">Encontrei atendimentos salvos aqui antes do login. Quer trazer para esta conta?</p><button class="b" onclick="importLegacy()">Importar</button></div>`:''}
