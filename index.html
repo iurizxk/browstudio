@@ -280,6 +280,19 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
  }
 }
 
+
+/* Painel rápido de hoje */
+#app .briefing{display:grid;gap:11px;border-left:3px solid var(--ac);background:var(--card);min-width:0}
+#app .briefing-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#app .briefing-head h3,#app .briefing p{margin:0}
+#app .briefing-next{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;min-width:0}
+#app .briefing-next time{font-weight:600;color:var(--ac);font-variant-numeric:tabular-nums}
+#app .briefing-next strong,#app .briefing-next small{display:block;overflow-wrap:anywhere}
+#app .briefing-metrics{display:flex;gap:6px 14px;flex-wrap:wrap;color:var(--mut);font-size:13px}
+#app .briefing-metrics b{color:var(--tx)}
+#app .briefing-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#app .briefing-nav button{min-height:44px;min-width:0;line-height:1.2;padding:6px 3px;border:1px solid var(--bd);border-radius:10px;color:var(--tx);background:var(--ac2);font-size:.84rem}
+@media(max-width:320px){#app .briefing-nav{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -711,9 +724,31 @@ function pendingToAgenda(id,automatic=false){
  pendingBook({...a,d,t},id,s);
 }
 function pendingDateSelected(id){pendingPaintSlots(id);pendingToAgenda(id,true)}
+
+function briefingOpen(view){
+ const d=studioNow().day;
+ if(view==='day'||view==='free'){tab='ag';agSection=view;agGo(d);}
+ else if(view==='gas'){tab='gas';mo=d.slice(0,7);render();}
+ else return;
+ window.scrollTo(0,0);
+ if(view==='gas')$('#en')?.focus({preventScroll:true});
+}
+function studioBriefing(now=studioNow()){
+ const rows=S.ap.filter(a=>a&&a.d===now.day);
+ const open=rows.filter(a=>a.st==='agendado');
+ const done=rows.filter(a=>a.st==='concluido');
+ const next=open.filter(a=>pendingValidTime(a.t)&&mins(a.t)>=now.minute)
+   .reduce((best,a)=>!best||a.t<best.t?a:best,null);
+ const info=next
+   ? `<div class="briefing-next"><time datetime="${esc(next.t)}">${esc(next.t)}</time><div><strong>${esc(cl(next.c).n)}</strong><small>${esc(sv(next.s).n)} · Próximo atendimento</small></div></div>`
+   : `<p class="m">${studioClosed(now.day)?'Agenda fechada para novos horários hoje.':open.length?'Não há outro horário mais tarde. Confira os agendados de hoje.':'Nenhum atendimento marcado para o restante do dia.'}</p>`;
+ return `<section class="card briefing" aria-labelledby="briefing_title"><div class="briefing-head"><h3 id="briefing_title">Hoje no estúdio</h3><small>${esc(dayLabel(now.day))}</small></div>${info}
+ <div class="briefing-metrics"><span><b>${open.length}</b> agendado(s)</span><span><b>${done.length}</b> concluído(s)</span></div>
+ <div class="briefing-nav"><button type="button" onclick="briefingOpen('day')">Agenda de hoje</button><button type="button" onclick="briefingOpen('free')">Horários livres</button><button type="button" onclick="briefingOpen('gas')">Lançar gasto</button></div></section>`;
+}
 function pendingView(){
  const rows=pendingRows().filter(x=>x&&Number.isSafeInteger(x.id)&&typeof x.n==='string'&&typeof x.p==='string'&&typeof x.s==='string'&&typeof x.d==='string').slice().sort((a,b)=>a.d.localeCompare(b.d)||a.n.localeCompare(b.n,'pt-BR'));
- return `<h2>Pendentes <small>(${rows.length})</small></h2><p class="m">Ao informar a data de um pedido que já tem horário e serviço, ele vai direto para a Agenda com o preço cadastrado.</p>${rows.map(a=>{const svc=pendingService(a.s),id=a.id;return `<div class="card"><div class="row"><div><b>${esc(a.n)}</b><br><small>${esc(a.s||'Serviço a definir')} · ${a.d?esc(fd(a.d)):'Data a confirmar'}${a.p?' · '+esc(a.p):''}</small></div><span class="tag agendado">Pendente</span></div><p class="m">${a.t&&pendingValidTime(a.t)?'Horário informado: '+esc(a.t):'Horário faltando'}</p>${pendingEdit===id?(pendingMode==='edit'?pendingEditFields(a):`<div class="pd-fields"><label>Dia<input id="pd_day_${id}" type="date" value="${esc(a.d)}" onchange="pendingDateSelected(${id})"></label><label>Horário<input id="pd_time_${id}" type="time" value="${a.t&&pendingValidTime(a.t)?esc(a.t):''}" onchange="pendingPaintSlots(${id})"></label></div><label>Serviço<select id="pd_svc_${id}" onchange="pendingPaintSlots(${id})"><option value="">Selecione o serviço</option>${svo(svc?.id)}</select></label><small id="pd_slot_note_${id}" aria-live="polite">Escolha o dia e o serviço para ver os horários livres.</small><div id="pd_slots_${id}" class="pd-slots"></div><p id="pd_hint_${id}" class="m" role="status"></p><div class="acts"><button onclick="pendingToAgenda(${id})">Salvar na agenda</button><button class="g" onclick="pendingStart(null)">Voltar</button></div>`):`<div class="acts"><button onclick="pendingStart(${id})">Definir data e horário</button><button class="g" onclick="pendingStart(${id},'edit')">Editar pendente</button><button class="g" onclick="pendingDrop(${id})">Remover</button></div>`}</div>`}).join('')||studioEmpty('pendentes','Tudo em dia por aqui','Os pedidos que ainda precisam de data ou horário ficam nesta lista.')}
+ return `<h2>Pendentes <small>(${rows.length})</small></h2>${studioBriefing()}<p class="m">Ao informar a data de um pedido que já tem horário e serviço, ele vai direto para a Agenda com o preço cadastrado.</p>${rows.map(a=>{const svc=pendingService(a.s),id=a.id;return `<div class="card"><div class="row"><div><b>${esc(a.n)}</b><br><small>${esc(a.s||'Serviço a definir')} · ${a.d?esc(fd(a.d)):'Data a confirmar'}${a.p?' · '+esc(a.p):''}</small></div><span class="tag agendado">Pendente</span></div><p class="m">${a.t&&pendingValidTime(a.t)?'Horário informado: '+esc(a.t):'Horário faltando'}</p>${pendingEdit===id?(pendingMode==='edit'?pendingEditFields(a):`<div class="pd-fields"><label>Dia<input id="pd_day_${id}" type="date" value="${esc(a.d)}" onchange="pendingDateSelected(${id})"></label><label>Horário<input id="pd_time_${id}" type="time" value="${a.t&&pendingValidTime(a.t)?esc(a.t):''}" onchange="pendingPaintSlots(${id})"></label></div><label>Serviço<select id="pd_svc_${id}" onchange="pendingPaintSlots(${id})"><option value="">Selecione o serviço</option>${svo(svc?.id)}</select></label><small id="pd_slot_note_${id}" aria-live="polite">Escolha o dia e o serviço para ver os horários livres.</small><div id="pd_slots_${id}" class="pd-slots"></div><p id="pd_hint_${id}" class="m" role="status"></p><div class="acts"><button onclick="pendingToAgenda(${id})">Salvar na agenda</button><button class="g" onclick="pendingStart(null)">Voltar</button></div>`):`<div class="acts"><button onclick="pendingStart(${id})">Definir data e horário</button><button class="g" onclick="pendingStart(${id},'edit')">Editar pendente</button><button class="g" onclick="pendingDrop(${id})">Remover</button></div>`}</div>`}).join('')||studioEmpty('pendentes','Tudo em dia por aqui','Os pedidos que ainda precisam de data ou horário ficam nesta lista.')}
  <div class="card"><h3>Novo pendente</h3><label>Dia do atendimento (opcional)<input id="pd_date" type="date" value="${esc(pendingDate)}"></label><label>Horário informado (opcional)<input id="pd_time" type="time"></label><label>Nome<input id="pd_name" maxlength="80" placeholder="Nome da cliente"></label><label>Telefone<input id="pd_phone" type="tel" maxlength="24" placeholder="Telefone com DDD"></label><label>Serviço pedido<input id="pd_service" maxlength="80" list="pd_services" placeholder="Serviço (se souber)"></label><datalist id="pd_services">${S.svc.map(x=>`<option value="${esc(x.n)}">`).join('')}</datalist><button class="b" onclick="pendingAdd(false)">Salvar pendente</button><details class="pd-bulk"><summary>Colar lista de clientes</summary><small>Use uma linha por cliente: Nome; telefone; serviço; horário (opcional). Deixe o dia em branco se não estiver confirmado.</small><textarea id="pd_bulk" rows="4" maxlength="6000" aria-label="Lista de clientes"></textarea><button class="b" onclick="pendingAdd(true)">Adicionar lista</button></details><p id="pd_error" class="m" role="status" aria-live="polite"></p></div>`;
 }
 const views={
