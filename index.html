@@ -293,6 +293,13 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 #app .briefing-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #app .briefing-nav button{min-height:44px;min-width:0;line-height:1.2;padding:6px 3px;border:1px solid var(--bd);border-radius:10px;color:var(--tx);background:var(--ac2);font-size:.84rem}
 @media(max-width:320px){#app .briefing-nav{grid-template-columns:1fr}}
+
+#app .reg-extra{margin:12px 0;border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+#app .reg-extra summary{cursor:pointer;font-weight:500;color:var(--ac);padding:3px 0}
+#app .reg-extra[open] summary{margin-bottom:8px}
+#app .reg-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#app .reg-total{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 12px;padding:9px 12px;border-radius:10px;background:var(--ac2)}
+@media(max-width:345px){#app .reg-fields{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -566,7 +573,7 @@ function agRuleEditor(){
  function agRows(){
   const rows=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),live=rows.filter(a=>a.st!=='cancelado'),done=live.filter(a=>a.st==='concluido'),open=live.filter(a=>a.st==='agendado'),late=open.filter(a=>!reminderSent(a)).length,cancel=rows.filter(a=>a.st==='cancelado'),scheduled=open.reduce((s,a)=>s+(a.v??sv(a.s).p),0);
   const card=a=>{const s=sv(a.s),c=cl(a.c),id=Number(a.id),st=a.st,label=st==='concluido'?'Concluído':st==='cancelado'?'Cancelado':'Agendado';
-  return `<article class="card ag-ap"><div class="ag-card-head"><div class="ag-time"><b>${esc(a.t)}</b><small>até ${hm(mins(a.t)+Number(s.d))}</small></div><div class="ag-person"><b>${esc(c.n)}</b><small>${esc(s.n)} · ${R(a.v??s.p)}${a.pg?' · '+esc(a.pg):''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${esc(st)}">${label}</span></div>
+  return `<article class="card ag-ap"><div class="ag-card-head"><div class="ag-time"><b>${esc(pendingValidTime(a.t||'')?a.t:'Sem horário')}</b>${pendingValidTime(a.t||'')&&!a.manual?`<small>até ${hm(mins(a.t)+Number(s.d))}</small>`:''}</div><div class="ag-person"><b>${esc(c.n)}</b><small>${esc(visitServiceLabel(a))} · ${R(a.v??s.p)}${a.pg?' · '+esc(a.pg):''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${esc(st)}">${label}</span></div>
   ${st==='agendado'?(rsk===id?`<div class="pd-fields"><label>Dia<input id="rd_${id}" type="date" value="${esc(a.d)}"></label><label>Horário<input id="rh_${id}" type="time" value="${esc(a.t)}"></label></div><p class="m" id="er" role="status"></p><div class="acts"><button onclick="resched(${id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${id},'concluido','${p}')">${p}</button>`).join('')}<button onclick="ask=null;render()">Voltar</button></div>`:`<div class="acts"><button onclick="ask=${id};render()">Concluir</button><button onclick="rsk=${id};render()">Remarcar</button><button class="g" onclick="if(confirm('Cancelar este atendimento?'))setSt(${id},'cancelado')">Cancelar</button></div><details class="ag-reminders"><summary>${reminderSent(a)?'Lembrete enviado':'Lembrete do WhatsApp'}</summary>${reminderActions(a)}</details>`):st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${id})">Remover da agenda</button></div>`}</article>`};
   return `${studioClosed(date)?'<p class="m">Agenda fechada para novos horários neste dia.</p>':''}<div class="kpi"><div><b>${live.length}</b><small>Atendimentos</small></div><div><b>${R(scheduled)}</b><small>A receber</small></div><div><b>${R(sum(done))}</b><small>Recebido</small></div></div>
   <div class="ag-row-title"><h3>Atendimentos do dia</h3><small>${late?late+(late===1?' lembrete pendente':' lembretes pendentes'):open.length?'Lembretes em dia':''}</small></div>${live.length?'<div class="ag-timeline">'+live.map(card).join('')+'</div>':studioEmpty('agenda','Nenhum atendimento neste dia',studioClosed(date)?'A agenda está fechada para novos horários.':'Quando tiver um horário marcado, ele aparece aqui.')}${cancel.length?`<details class="ag-reminders"><summary>Cancelados (${cancel.length})</summary>${cancel.map(card).join('')}</details>`:''}`;
@@ -758,10 +765,16 @@ reg(){const l=S.ap.filter(a=>a.st==='concluido').sort((a,b)=>b.d.localeCompare(a
  return `<h2>Registrar atendimento</h2><p class="m">Para lançar um atendimento que já foi feito, sem precisar agendar antes. Hoje entrou ${R(tt)}.</p>
  <div class="card"><input id="rn" list="cls" placeholder="Nome da cliente"><datalist id="cls">${S.cli.map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
  <input id="rt" type="tel" placeholder="Telefone com DDD (opcional)">
- <small>Serviço feito</small><select id="rs" onchange="$('#rv').value=sv(this.value).p">${svo()}</select>
- <div class="g3" style="grid-template-columns:1fr 1fr"><label>Valor recebido R$<input id="rv" type="number" value="${S.svc[0]?S.svc[0].p:''}"></label><label>Pagamento<select id="rp">${PG.map(p=>`<option>${p}</option>`).join('')}</select></label></div>
- <small>Data</small><input id="rd" type="date" value="${today()}"><p class="m" id="er"></p><button class="b" onclick="addReg()">Registrar entrada</button></div>
- <div class="card"><h3>Últimos registros</h3>${l.map(a=>`<div class="row"><span>${esc(cl(a.c).n)}<br><small>${fd(a.d)} · ${esc(sv(a.s).n)} · ${a.pg||'-'}</small></span><span>${R(a.v||0)} <button class="x" onclick="del('ap',${a.id})">✕</button></span></div>`).join('<hr>')||'<p class="m">Nenhum atendimento registrado ainda.</p>'}</div>`},
+ <small>Serviço feito</small><select id="rs" onchange="$('#rv').value=sv(this.value).p;regPaintTotal()">${svo()}</select>
+ <div class="g3" style="grid-template-columns:1fr 1fr"><label>Valor do serviço R$<input id="rv" type="number" min="0" step="0.01" oninput="regPaintTotal()" value="${S.svc[0]?S.svc[0].p:''}"></label><label>Pagamento<select id="rp">${PG.map(p=>`<option>${p}</option>`).join('')}</select></label></div>
+ <details class="reg-extra" id="reg_extra" ontoggle="regPaintTotal()"><summary>Adicionar outro serviço</summary>
+ <div class="reg-fields"><label>Serviço extra<input id="reg_extra_n" list="reg_catalog" maxlength="100" placeholder="Ex.: buço" onchange="regPrefillExtra()" oninput="regPaintTotal()"></label>
+ <label>Valor extra R$<input id="reg_extra_v" type="number" min="0" step="0.01" oninput="regPaintTotal()"></label></div>
+ <datalist id="reg_catalog">${S.svc.map(s=>`<option value="${esc(s.n)}">`).join('')}</datalist><small>Os dois serviços entram no mesmo atendimento e no mesmo pagamento.</small></details>
+ <div class="reg-total"><span>Total recebido</span><strong id="reg_total" aria-live="polite">${R(S.svc[0]?.p||0)}</strong></div>
+ <div class="reg-fields"><label>Data<input id="rd" type="date" value="${studioNow().day}"></label><label>Horário (opcional)<input id="reg_time" type="time"></label></div>
+ <p class="m" id="er" role="status"></p><button class="b" onclick="addReg()">Registrar entrada</button></div>
+ <div class="card"><h3>Últimos registros</h3>${l.map(a=>`<div class="row"><span>${esc(cl(a.c).n)}<br><small>${fd(a.d)} · ${esc(pendingValidTime(a.t||'')?a.t:'Sem horário')} · ${esc(visitServiceLabel(a))} · ${esc(a.pg||'-')}${a.note?'<br>'+esc(String(a.note)):''}</small></span><span>${R(a.v||0)} <button class="x" onclick="del('ap',${a.id})">✕</button></span></div>`).join('<hr>')||'<p class="m">Nenhum atendimento registrado ainda.</p>'}</div>`},
 gas(){const l=saiM(mo).sort((a,b)=>b.d.localeCompare(a.d)),tot=l.reduce((s,e)=>s+e.v,0),by={};l.forEach(e=>{const c=e.c||'Outros';by[c]=(by[c]||0)+e.v});
  return `<h2>Gastos</h2>${mnav()}
  <div class="card"><h3>Registrar compra</h3><input id="en" placeholder="O que comprou? (ex.: henna, linha, cera)"><div class="g3" style="grid-template-columns:1fr 1fr"><input id="ev" type="number" placeholder="Valor R$"><input id="ed" type="date" value="${today()}"></div><select id="ec">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><p class="m" id="er"></p><button class="b" onclick="addEx()">Registrar gasto</button></div>
@@ -774,7 +787,7 @@ mes(){
  nd=new Date(+mo.slice(0,4),+mo.slice(5),0).getDate(),
  ent=[...Array(nd)].map((_,i)=>sum(e.filter(a=>+a.d.slice(8)===i+1))),sai=[...Array(nd)].map((_,i)=>s.filter(x=>+x.d.slice(8)===i+1).reduce((a,x)=>a+x.v,0)),mx=Math.max(1,...ent,...sai),
  six=[...Array(6)].map((_,i)=>addM(mo,i-5)).map(k=>[k,sum(entM(k)),saiM(k).reduce((a,x)=>a+x.v,0)]),m6=Math.max(1,...six.map(x=>Math.max(x[1],x[2]))),
- bySvc={};e.forEach(a=>{const nome=sv(a.s).n;bySvc[nome]=(bySvc[nome]||0)+(a.v||0)});
+ bySvc=Object.create(null);e.forEach(a=>visitParts(a).forEach(p=>{bySvc[p.n]=(bySvc[p.n]||0)+p.v}));
  const svcItems=Object.entries(bySvc).sort((a,b)=>b[1]-a[1]).map(([nome,v])=>({nome,v})),
  byCli={};e.forEach(a=>{const nome=cl(a.c).n;byCli[nome]=(byCli[nome]||0)+(a.v||0)});
  const cliItems=Object.entries(byCli).sort((a,b)=>b[1]-a[1]).map(([nome,v])=>({nome,v})),
@@ -812,14 +825,14 @@ srv(){
 fin(){
  const t=today(),from={d:t,s:addD(t,-6),m:t.slice(0,7)+'-01'}[per],inP=d=>d>=from&&d<=t,
  l=S.ap.filter(a=>a.st==='concluido'&&inP(a.d)),tot=sum(l),ex=S.ex.filter(e=>inP(e.d)),te=ex.reduce((s,e)=>s+e.v,0),
- days=[...Array(7)].map((_,i)=>addD(t,i-6)),vals=days.map(d=>sum(S.ap.filter(a=>a.st==='concluido'&&a.d===d))),mx=Math.max(...vals,1),top={};
- l.forEach(a=>{top[a.s]=top[a.s]||[0,0];top[a.s][0]++;top[a.s][1]+=a.v||0});
+ days=[...Array(7)].map((_,i)=>addD(t,i-6)),vals=days.map(d=>sum(S.ap.filter(a=>a.st==='concluido'&&a.d===d))),mx=Math.max(...vals,1),top=Object.create(null);
+ l.forEach(a=>visitParts(a).forEach(p=>{top[p.n]=top[p.n]||[0,0];top[p.n][0]++;top[p.n][1]+=p.v}));
  return `<h2>Financeiro</h2><div class="chips">${[['d','Hoje'],['s','7 dias'],['m','Mês']].map(([k,n])=>`<button class="${per===k?'on':''}" onclick="per='${k}';render()">${n}</button>`).join('')}</div>
  <div class="kpi"><div><b>${R(tot)}</b><small>Faturado</small></div><div><b>${R(te)}</b><small>Despesas</small></div><div><b>${R(tot-te)}</b><small>Lucro</small></div></div>
  <div class="kpi" style="margin-top:8px"><div><b>${l.length}</b><small>Atendimentos</small></div><div><b>${R(l.length?tot/l.length:0)}</b><small>Ticket médio</small></div><div><b>${S.ap.filter(a=>a.st==='agendado'&&a.d>=t).length}</b><small>Agendados</small></div></div>
  <div class="card"><h3>Últimos 7 dias</h3><div class="bars">${vals.map(v=>`<div style="height:${v/mx*100}%"></div>`).join('')}</div><div class="bl">${days.map(d=>`<small>${d.slice(8)}</small>`).join('')}</div></div>
  <div class="card"><h3>Forma de pagamento</h3>${PG.map(p=>`<div class="row"><span>${p}</span><small>${R(sum(l.filter(a=>a.pg===p)))}</small></div>`).join('')}</div>
- <div class="card"><h3>Serviços mais feitos</h3>${Object.entries(top).sort((a,b)=>b[1][0]-a[1][0]).slice(0,5).map(([id,[n,v]])=>`<div class="row"><span>${esc(sv(id).n)}</span><small>${n}× · ${R(v)} · ${Math.round(v/(tot||1)*100)}%</small></div>`).join('')||'<p class="m">Ainda sem atendimentos concluídos.</p>'}</div>
+ <div class="card"><h3>Serviços mais feitos</h3>${Object.entries(top).sort((a,b)=>b[1][0]-a[1][0]).slice(0,5).map(([label,[n,v]])=>`<div class="row"><span>${esc(label)}</span><small>${n}× · ${R(v)} · ${Math.round(v/(tot||1)*100)}%</small></div>`).join('')||'<p class="m">Ainda sem atendimentos concluídos.</p>'}</div>
  <div class="card"><h3>Despesas</h3>${ex.map(e=>`<div class="row"><span>${esc(e.n)}<br><small>${fd(e.d)}</small></span><span>${R(e.v)} <button class="x" onclick="del('ex',${e.id})">✕</button></span></div>`).join('')}
  <p class="m">Para lançar uma compra nova, use a aba Gastos.</p></div>`},
 mais(){return `<h2>Mais</h2><div class="list">${['srv','mes','gas','gp','est','cfg'].map(k=>`<button onclick="${k==='gp'?'gpOpen()':`tab='${k}';render();window.scrollTo(0,0)`}"><span>${LBL[k]}</span><span>›</span></button>`).join('')}</div>`},
@@ -850,9 +863,47 @@ const mv=n=>agGo(addD(date,n));
 const upd=(id,k,v)=>{cl(id)[k]=v;save()};
 const us=(id,k,v)=>{sv(id)[k]=v;save()};
 function addSv(){if(!V('sn'))return;S.svc.push({id:nid(),n:V('sn'),p:+V('sp')||0,d:+V('sd')||30,r:+V('sr')||0});save();render()}
-function addReg(){const n=V('rn'),s=+V('rs');if(!n)return err('Informe o nome da cliente.');if(V('rv')==='')return err('Informe o valor recebido.');
- const c=findCli(n,V('rt')),now=new Date(),t=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
- S.ap.push({id:nid(),d:V('rd')||today(),t,c:c.id,s,st:'concluido',v:+V('rv'),pg:V('rp')});save();render()}
+function regCents(raw){
+ const value=String(raw??'').trim();
+ if(!/^\d+(?:[.,]\d{1,2})?$/.test(value))return null;
+ const number=Math.round(Number(value.replace(',','.'))*100);
+ return Number.isSafeInteger(number)?number:null;
+}
+function regExtraValues(){
+ const box=$('#reg_extra');
+ return box?.open?{n:V('reg_extra_n').trim(),v:V('reg_extra_v')}:{n:'',v:''};
+}
+function regPaintTotal(){
+ const out=$('#reg_total');if(!out)return;
+ const a=regCents(V('rv')), extra=regExtraValues(), b=extra.v===''?0:regCents(extra.v);
+ out.textContent=a===null||b===null||!Number.isSafeInteger(a+b)?'—':R((a+b)/100);
+}
+function regPrefillExtra(){
+ const name=pendingCanon(V('reg_extra_n')),matches=S.svc.filter(s=>name&&pendingCanon(s.n)===name);
+ if(matches.length===1)$('#reg_extra_v').value=matches[0].p;
+ regPaintTotal();
+}
+function visitParts(a){
+ const total=Number(a.v)||0, extra=a.extraService;
+ const n=typeof extra?.n==='string'?extra.n.trim():'', cents=regCents(extra?.v), totalCents=regCents(total);
+ if(!n||totalCents===null||cents===null||cents>totalCents)return [{n:sv(a.s).n,v:total}];
+ return [{n:sv(a.s).n,v:(totalCents-cents)/100},{n,v:cents/100}];
+}
+function visitServiceLabel(a){return visitParts(a).map(p=>p.n).join(' + ')}
+function addReg(){
+ const n=V('rn'),s=+V('rs'),t=V('reg_time'),d=V('rd')||studioNow().day,pg=V('rp'),a=regCents(V('rv')),extra=regExtraValues();
+ if(!n)return err('Informe o nome da cliente.');
+ if(!S.svc.some(x=>x.id==s))return err('Escolha o serviço feito.');
+ if(a===null)return err('Informe um valor válido para o serviço.');
+ if(!pendingValidDate(d)||(t&&!pendingValidTime(t)))return err('Confira a data e o horário informado.');
+ if(!PG.includes(pg))return err('Escolha uma forma de pagamento.');
+ const hasExtra=!!(extra.n||extra.v),b=hasExtra?regCents(extra.v):0;
+ if(hasExtra&&(!extra.n||extra.n.length>100||b===null))return err('Informe o nome e o valor do serviço extra.');
+ if(!Number.isSafeInteger(a+b))return err('Confira o valor total.');
+ const c=findCli(n,V('rt'));
+ S.ap.push({id:nid(),d,t,c:c.id,s,st:'concluido',v:(a+b)/100,pg,manual:true,...(hasExtra?{extraService:{n:extra.n,v:b/100}}:{})});
+ save();render();
+}
 function addEx(){if(!V('en')||!+V('ev'))return err('Informe o que foi e o valor.');S.ex.push({id:nid(),d:V('ed')||today(),n:V('en'),v:+V('ev'),c:V('ec')||'Outros'});save();render()}
 function del(k,id){S[k]=S[k].filter(x=>x.id!==id);save();render()}
 function confirmBk(s){if(!B.t||!B.n)return err('Escolha um horário e informe seu nome.');
