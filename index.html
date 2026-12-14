@@ -609,7 +609,7 @@ function agRuleEditor(){
   const rows=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),live=rows.filter(a=>a.st!=='cancelado'),done=live.filter(a=>a.st==='concluido'),open=live.filter(a=>a.st==='agendado'),late=open.filter(a=>!reminderSent(a)).length,cancel=rows.filter(a=>a.st==='cancelado'),scheduled=open.reduce((s,a)=>s+(a.v??sv(a.s).p),0);
   const card=a=>{const s=sv(a.s),c=cl(a.c),id=Number(a.id),st=a.st,label=st==='concluido'?'Concluído':st==='cancelado'?'Cancelado':'Agendado';
   return `<article class="card ag-ap"><div class="ag-card-head"><div class="ag-time"><b>${esc(pendingValidTime(a.t||'')?a.t:'Sem horário')}</b>${pendingValidTime(a.t||'')&&!a.manual?`<small>até ${hm(mins(a.t)+Number(s.d))}</small>`:''}</div><div class="ag-person"><b>${esc(c.n)}</b><small>${esc(visitServiceLabel(a))} · ${R(a.v??s.p)}${a.pg?' · '+esc(a.pg):''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${esc(st)}">${label}</span></div>
-  ${st==='agendado'?(rsk===id?`<div class="pd-fields"><label>Dia<input id="rd_${id}" type="date" value="${esc(a.d)}"></label><label>Horário<input id="rh_${id}" type="time" value="${esc(a.t)}"></label></div><p class="m" id="er" role="status"></p><div class="acts"><button onclick="resched(${id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===id?`<small>Como foi o pagamento?</small><div class="chips">${PG.map(p=>`<button onclick="setSt(${id},'concluido','${p}')">${p}</button>`).join('')}<button onclick="ask=null;render()">Voltar</button></div>`:`<div class="acts"><button onclick="ask=${id};render()">Concluir</button><button onclick="rsk=${id};render()">Remarcar</button><button class="g" onclick="if(confirm('Cancelar este atendimento?'))setSt(${id},'cancelado')">Cancelar</button></div><details class="ag-reminders"><summary>${reminderSent(a)?'Lembrete enviado':'Lembrete do WhatsApp'}</summary>${reminderActions(a)}</details>`):st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${id})">Remover da agenda</button></div>`}</article>`};
+  ${st==='agendado'?(rsk===id?`<div class="pd-fields"><label>Dia<input id="rd_${id}" type="date" value="${esc(a.d)}"></label><label>Horário<input id="rh_${id}" type="time" value="${esc(a.t)}"></label></div><p class="m" id="er" role="status"></p><div class="acts"><button onclick="resched(${id})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===id?agendaPayment(a):`<div class="acts"><button onclick="ask=${id};render()">Concluir</button><button onclick="rsk=${id};render()">Remarcar</button><button class="g" onclick="if(confirm('Cancelar este atendimento?'))setSt(${id},'cancelado')">Cancelar</button></div><details class="ag-reminders"><summary>${reminderSent(a)?'Lembrete enviado':'Lembrete do WhatsApp'}</summary>${reminderActions(a)}</details>`):st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${id})">Remover da agenda</button></div>`}</article>`};
   return `${studioClosed(date)?'<p class="m">Agenda fechada para novos horários neste dia.</p>':''}<div class="kpi"><div><b>${live.length}</b><small>Atendimentos</small></div><div><b>${R(scheduled)}</b><small>A receber</small></div><div><b>${R(sum(done))}</b><small>Recebido</small></div></div>
   <div class="ag-row-title"><h3>Atendimentos do dia</h3><small>${late?late+(late===1?' lembrete pendente':' lembretes pendentes'):open.length?'Lembretes em dia':''}</small></div>${live.length?'<div class="ag-timeline">'+live.map(card).join('')+'</div>':studioEmpty('agenda','Nenhum atendimento neste dia',studioClosed(date)?'A agenda está fechada para novos horários.':'Quando tiver um horário marcado, ele aparece aqui.')}${cancel.length?`<details class="ag-reminders"><summary>Cancelados (${cancel.length})</summary>${cancel.map(card).join('')}</details>`:''}`;
  }
@@ -621,7 +621,7 @@ function reminderUrl(a){
  const p=String(c.t||'').replace(/\D/g,'');
  if(!/^(?:55)?[1-9]\d(?:9\d{8}|[2-5]\d{7})$/.test(p))return '';
  const when=a.d===today()?'para hoje':a.d===addD(today(),1)?'para amanhã':'para a data abaixo';
- const msg=`Bom dia, ${c.n.trim()}! Tudo bem? 💕\n\nPassando para lembrar do seu atendimento agendado ${when}.\n\n✨ Procedimento: ${s.n}\n📅 Data: ${fd(a.d)}\n🕐 Horário: ${a.t}\n\nVocê confirma sua presença?\n\nAguardamos você!\n${S.cfg.n}`;
+ const msg=`Bom dia, ${c.n.trim()}! Tudo bem? 💕\n\nPassando para lembrar do seu atendimento agendado ${when}.\n\n✨ Procedimento: ${s.n}\n📅 Data: ${fd(a.d)}${pendingValidTime(a.t||'')?'\n🕐 Horário: '+a.t:''}\n\nVocê confirma sua presença?\n\nAguardamos você!\n${S.cfg.n}`;
  return waU(p,msg);
 }
 function reminderKey(a){return JSON.stringify([a.d,a.t,a.c,a.s,cl(a.c).n,cl(a.c).t,sv(a.s).n])}
@@ -925,7 +925,45 @@ function render(){
 function findCli(n,t){let c=S.cli.find(x=>x.n.toLowerCase()===n.toLowerCase());if(!c){c={id:nid(),n,t:t||'',o:'',b:''};S.cli.push(c)}else if(t&&!c.t)c.t=t;return c}
 function addAp(){const n=V('an'),t=V('ah'),s=+V('as');if(!n||!pendingValidTime(t)||!S.svc.some(x=>x.id==s))return err('Informe cliente, serviço e horário.');if(clash(date,t,sv(s).d))return err('Esse horário bate com outro atendimento.');if(!studioAdminFits(date,t,Number(sv(s).d)))return err('Escolha uma vaga divulgada que comporte o serviço até '+hm(studioClosing())+'.');
  const c=findCli(n,V('at'));S.ap.push({id:pendingNewId(S.ap),d:date,t,c:c.id,s,st:'agendado'});agSection='day';agDraftTime='';save();render()}
-function setSt(id,st,pg){const a=S.ap.find(x=>x.id===id);a.st=st;if(st==='concluido'){a.v=sv(a.s).p;a.pg=pg}ask=null;save();render()}
+function agendaPayment(a){
+ const id=a.id, extra=a.extraService||{}, total=regCents(a.v??sv(a.s).p);
+ return `<details class="reg-extra" id="ag_extra_${id}"${extra.n?' open':''}><summary>Adicionar serviço extra</summary>
+ <div class="reg-fields"><label>Serviço extra<input id="ag_en_${id}" list="ag_catalog_${id}" maxlength="100" placeholder="Ex.: buço" value="${esc(extra.n??'')}" onchange="agendaExtraCatalog(${id})" oninput="agendaPaintTotal(${id})"></label>
+ <label>Valor extra (R$)<input id="ag_ev_${id}" inputmode="decimal" placeholder="0,00" value="${esc(extra.v??'')}" oninput="agendaPaintTotal(${id})"></label></div>
+ <datalist id="ag_catalog_${id}">${S.svc.map(x=>`<option value="${esc(x.n)}"></option>`).join('')}</datalist></details>
+ <div class="reg-total"><span>Total a receber</span><strong id="ag_total_${id}" aria-live="polite">${total===null?'—':R(total/100)}</strong></div>
+ <small>Como foi o pagamento?</small><p class="m" id="ag_pay_err_${id}" role="status"></p><div class="chips">${PG.map(p=>`<button onclick="setSt(${id},'concluido','${p}')">${p}</button>`).join('')}<button onclick="ask=null;render()">Voltar</button></div>`;
+}
+function agendaPaymentValues(a){
+ const name=String($('#ag_en_'+a.id)?.value??'').trim(), raw=String($('#ag_ev_'+a.id)?.value??'').trim(), old=regCents(a.extraService?.v??0);
+ const original=regCents(a.v??sv(a.s).p), base=original===null||old===null||old>original?null:original-old;
+ const hasExtra=Boolean(name||raw), extra=hasExtra?regCents(raw):0;
+ if(base===null)return {error:'Confira o valor do serviço agendado.'};
+ if(hasExtra&&(!name||name.length>100||extra===null))return {error:'Informe o nome e o valor do serviço extra.'};
+ if(!Number.isSafeInteger(base+extra))return {error:'Confira o valor total.'};
+ return {total:base+extra,extra:hasExtra?{n:name,v:extra/100}:null};
+}
+function agendaPaintTotal(id){
+ const a=S.ap.find(x=>x.id===id), out=$('#ag_total_'+id);if(!a||!out)return;
+ const v=agendaPaymentValues(a);out.textContent=v.error?'—':R(v.total/100);
+ const msg=$('#ag_pay_err_'+id);if(msg)msg.textContent='';
+}
+function agendaExtraCatalog(id){
+ const name=pendingCanon(V('ag_en_'+id)),matches=S.svc.filter(s=>name&&pendingCanon(s.n)===name);
+ if(matches.length===1)$('#ag_ev_'+id).value=matches[0].p;
+ agendaPaintTotal(id);
+}
+function setSt(id,st,pg){
+ const a=S.ap.find(x=>x.id===id);if(!a||a.st!=='agendado'||!['concluido','cancelado'].includes(st))return;
+ if(st==='concluido'){
+  if(ask!==id||!PG.includes(pg))return;
+  const v=agendaPaymentValues(a);
+  if(v.error){const msg=$('#ag_pay_err_'+id), box=$('#ag_extra_'+id);if(box)box.open=true;if(msg)msg.textContent=v.error;return;}
+  a.v=v.total/100;a.pg=pg;
+  if(v.extra)a.extraService=v.extra;else if(a.extraService)delete a.extraService;
+ }
+ a.st=st;ask=null;save();render();
+}
 const mv=n=>agGo(addD(date,n));
 const upd=(id,k,v)=>{cl(id)[k]=v;save()};
 const us=(id,k,v)=>{sv(id)[k]=v;save()};
