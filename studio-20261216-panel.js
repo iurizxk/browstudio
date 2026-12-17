@@ -290,7 +290,7 @@ function agRuleEditor(){
  function agRows(){
   const rows=S.ap.filter(a=>a.d===date).sort((a,b)=>a.t.localeCompare(b.t)),live=rows.filter(a=>a.st!=='cancelado'),done=live.filter(a=>a.st==='concluido'),open=live.filter(a=>a.st==='agendado'),late=open.filter(a=>!reminderSent(a)).length,cancel=rows.filter(a=>a.st==='cancelado'),scheduled=open.reduce((s,a)=>s+(a.v??sv(a.s).p),0);
   const card=a=>{const s=sv(a.s),c=cl(a.c),id=Number(a.id),st=a.st,label=st==='concluido'?'Concluído':st==='cancelado'?'Cancelado':'Agendado';
-  return `<article class="card ag-ap"><div class="ag-card-head"><div class="ag-time"><b>${esc(pendingValidTime(a.t||'')?a.t:'Sem horário')}</b>${pendingValidTime(a.t||'')&&!a.manual?`<small>até ${hm(mins(a.t)+Number(s.d))}</small>`:''}</div><div class="ag-person"><b>${esc(c.n)}</b><small>${esc(visitServiceLabel(a))} · ${R(a.v??s.p)}${a.pg?' · '+esc(a.pg):''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${esc(st)}">${label}</span></div>
+  return `<article class="card ag-ap"><div class="ag-card-head"><div class="ag-time"><b>${esc(pendingValidTime(a.t||'')?a.t:'Sem horário')}</b>${pendingValidTime(a.t||'')&&!a.manual?`<small>até ${hm(mins(a.t)+Number(s.d))}</small>`:''}</div><div class="ag-person"><b>${esc(c.n)}</b><small>${esc(visitServiceLabel(a))} · ${R(a.v??s.p)}${recordedPaymentLabel(a)?' · '+esc(recordedPaymentLabel(a)):''}${a.on?' · pelo site':''}${a.cc?' · cancelado pela cliente':''}</small></div><span class="tag ${esc(st)}">${label}</span></div>
   ${st==='agendado'?(rsk===id?`<div class="pd-fields"><label>Dia<input id="rd_${panelId(id)}" type="date" value="${esc(a.d)}"></label><label>Horário<input id="rh_${panelId(id)}" type="time" value="${esc(a.t)}"></label></div><p class="m" id="er" role="status"></p><div class="acts"><button onclick="resched(${panelId(id)})">Salvar nova data</button><button class="g" onclick="rsk=null;render()">Voltar</button></div>`:ask===id?agendaPayment(a):`<div class="acts"><button onclick="ask=${panelId(id)};render()">Concluir</button><button onclick="rsk=${panelId(id)};render()">Remarcar</button><button class="g" onclick="if(confirm('Cancelar este atendimento?'))setSt(${panelId(id)},'cancelado')">Cancelar</button></div><details class="ag-reminders"><summary>${reminderSent(a)?'Lembrete enviado':'Lembrete do WhatsApp'}</summary>${reminderActions(a)}</details>`):st==='concluido'?thanks(a):`<div class="acts"><button class="g" onclick="delAp(${panelId(id)})">Remover da agenda</button></div>`}</article>`};
   return `${studioClosed(date)?'<p class="m">Agenda fechada para novos horários neste dia.</p>':''}<div class="kpi"><div><b>${live.length}</b><small>Atendimentos</small></div><div><b>${R(scheduled)}</b><small>A receber</small></div><div><b>${R(sum(done))}</b><small>Recebido</small></div></div>
   <div class="ag-row-title"><h3>Atendimentos do dia</h3><small>${late?late+(late===1?' lembrete pendente':' lembretes pendentes'):open.length?'Lembretes em dia':''}</small></div>${live.length?'<div class="ag-timeline">'+live.map(card).join('')+'</div>':studioEmpty('agenda','Nenhum atendimento neste dia',studioClosed(date)?'A agenda está fechada para novos horários.':'Quando tiver um horário marcado, ele aparece aqui.')}${cancel.length?`<details class="ag-reminders"><summary>Cancelados (${cancel.length})</summary>${cancel.map(card).join('')}</details>`:''}`;
@@ -523,7 +523,7 @@ reg(){const l=S.ap.filter(a=>a.st==='concluido').sort((a,b)=>b.d.localeCompare(a
  <div class="reg-total"><span>Total recebido</span><strong id="reg_total" aria-live="polite">${R(S.svc[0]?.p||0)}</strong></div>
  <div class="reg-fields"><label>Data<input id="rd" type="date" value="${studioNow().day}"></label><label>Horário (opcional)<input id="reg_time" type="time"></label></div>
  <p class="m" id="er" role="status"></p><button class="b" onclick="addReg()">Registrar entrada</button></div>
- <div class="card"><h3>Últimos registros</h3>${l.map(a=>`<div class="row"><span>${esc(cl(a.c).n)}<br><small>${fd(a.d)} · ${esc(pendingValidTime(a.t||'')?a.t:'Sem horário')} · ${esc(visitServiceLabel(a))} · ${esc(a.pg||'-')}${a.note?'<br>'+esc(String(a.note)):''}</small></span><span>${R(a.v||0)} <button class="x" onclick="del('ap',${panelId(a.id)})">✕</button></span></div>`).join('<hr>')||'<p class="m">Nenhum atendimento registrado ainda.</p>'}</div>`},
+ <div class="card"><h3>Últimos registros</h3>${l.map(a=>`<div class="row"><span>${esc(cl(a.c).n)}<br><small>${fd(a.d)} · ${esc(pendingValidTime(a.t||'')?a.t:'Sem horário')} · ${esc(visitServiceLabel(a))} · ${esc(recordedPaymentLabel(a)||'-')}${a.note?'<br>'+esc(String(a.note)):''}</small></span><span>${R(a.v||0)} <button class="x" onclick="del('ap',${panelId(a.id)})">✕</button></span></div>`).join('<hr>')||'<p class="m">Nenhum atendimento registrado ainda.</p>'}</div>`},
 gas(){const l=saiM(mo).sort((a,b)=>b.d.localeCompare(a.d)),tot=l.reduce((s,e)=>s+e.v,0),by={};l.forEach(e=>{const c=e.c||'Outros';by[c]=(by[c]||0)+e.v});
  return `<h2>Gastos</h2>${mnav()}
  <div class="card"><h3>Registrar compra</h3><input id="en" placeholder="O que comprou? (ex.: henna, linha, cera)"><div class="g3" style="grid-template-columns:1fr 1fr"><input id="ev" type="number" placeholder="Valor R$"><input id="ed" type="date" value="${today()}"></div><select id="ec">${CATS.map(c=>`<option>${c}</option>`).join('')}</select><p class="m" id="er"></p><button class="b" onclick="addEx()">Registrar gasto</button></div>
@@ -555,7 +555,7 @@ mes(){
  <div class="card"><h3>Gastos por categoria</h3>${catList.length?catList.map(it=>`<div class="row"><span>${esc(it.nome)}</span><small>${R(it.v)} · ${Math.round(it.v/(ts||1)*100)}%</small></div><div class="pb"><div style="width:${it.v/(ts||1)*100}%"></div></div>`).join(''):'<p class="m">Nenhum gasto neste mês.</p>'}</div>
  <div class="card"><h3>Dia a dia</h3><div class="bars2">${ent.map((v,i)=>`<div class="d"><i style="height:${v/mx*100}%;background:var(--ok)"></i><i style="height:${sai[i]/mx*100}%;background:var(--no)"></i></div>`).join('')}</div><small>Verde: entrou · vermelho: saiu · dias 1 a ${nd}</small></div>
  <div class="card"><h3>Últimos 6 meses</h3>${six.map(([k,a,b])=>`<div style="margin:8px 0"><div class="row"><small>${mn(k).slice(0,3)}/${k.slice(2,4)}</small><small>entrou ${R(a)} · saiu ${R(b)}</small></div><div class="hb"><div style="width:${a/m6*100}%;background:var(--ok)"></div></div><div class="hb"><div style="width:${b/m6*100}%;background:var(--no)"></div></div></div>`).join('')}</div>
- <div class="card"><h3>Entrou por forma de pagamento</h3>${PG.map(p=>`<div class="row"><span>${p}</span><small>${R(sum(e.filter(a=>a.pg===p)))}</small></div>`).join('')}</div>`},
+ <div class="card"><h3>Entrou por forma de pagamento</h3>${PG.map(p=>`<div class="row"><span>${p}</span><small>${R(receivedByMethod(e,p))}</small></div>`).join('')}</div>`},
 ag(){return agNav()+(agSection==='free'?agFree():agSection==='new'?agNew():agRows())},
 cli(){
  const t=today(),due=[],mo=t.slice(5,7);
@@ -580,7 +580,7 @@ fin(){
  <div class="kpi"><div><b>${R(tot)}</b><small>Faturado</small></div><div><b>${R(te)}</b><small>Despesas</small></div><div><b>${R(tot-te)}</b><small>Lucro</small></div></div>
  <div class="kpi" style="margin-top:8px"><div><b>${l.length}</b><small>Atendimentos</small></div><div><b>${R(l.length?tot/l.length:0)}</b><small>Ticket médio</small></div><div><b>${S.ap.filter(a=>a.st==='agendado'&&a.d>=t).length}</b><small>Agendados</small></div></div>
  <div class="card"><h3>Últimos 7 dias</h3><div class="bars">${vals.map(v=>`<div style="height:${v/mx*100}%"></div>`).join('')}</div><div class="bl">${days.map(d=>`<small>${d.slice(8)}</small>`).join('')}</div></div>
- <div class="card"><h3>Forma de pagamento</h3>${PG.map(p=>`<div class="row"><span>${p}</span><small>${R(sum(l.filter(a=>a.pg===p)))}</small></div>`).join('')}</div>
+ <div class="card"><h3>Forma de pagamento</h3>${PG.map(p=>`<div class="row"><span>${p}</span><small>${R(receivedByMethod(l,p))}</small></div>`).join('')}</div>
  <div class="card"><h3>Serviços mais feitos</h3>${Object.entries(top).sort((a,b)=>b[1][0]-a[1][0]).slice(0,5).map(([label,[n,v]])=>`<div class="row"><span>${esc(label)}</span><small>${n}× · ${R(v)} · ${Math.round(v/(tot||1)*100)}%</small></div>`).join('')||'<p class="m">Ainda sem atendimentos concluídos.</p>'}</div>
  <div class="card"><h3>Despesas</h3>${ex.map(e=>`<div class="row"><span>${esc(e.n)}<br><small>${fd(e.d)}</small></span><span>${R(e.v)} <button class="x" onclick="del('ex',${panelId(e.id)})">✕</button></span></div>`).join('')}
  <p class="m">Para lançar uma compra nova, use a aba Gastos.</p></div>`},
@@ -641,7 +641,7 @@ function setSt(id,st,pg){
   if(ask!==id||!PG.includes(pg))return;
   const v=agendaPaymentValues(a);
   if(v.error){const msg=$('#ag_pay_err_'+id), box=$('#ag_extra_'+id);if(box)box.open=true;if(msg)msg.textContent=v.error;return;}
-  a.v=v.total/100;a.pg=pg;
+  a.v=v.total/100;a.pg=pg;delete a.paymentParts;
   if(v.extra)a.extraService=v.extra;else if(a.extraService)delete a.extraService;
  }
  a.st=st;ask=null;save();render();
@@ -669,6 +669,18 @@ function regPrefillExtra(){
  const name=pendingCanon(V('reg_extra_n')),matches=S.svc.filter(s=>name&&pendingCanon(s.n)===name);
  if(matches.length===1)$('#reg_extra_v').value=matches[0].p;
  regPaintTotal();
+}
+function recordedPaymentParts(a){
+ const ps=a.paymentParts,total=regCents(a.v);
+ if(Array.isArray(ps)&&ps.length>=2&&ps.length<=PG.length&&ps.every(p=>p&&PG.includes(p.method)&&Number.isSafeInteger(p.cents)&&p.cents>0)&&new Set(ps.map(p=>p.method)).size===ps.length&&ps.reduce((s,p)=>s+p.cents,0)===total)return ps;
+ return PG.includes(a.pg)&&total!==null?[{method:a.pg,cents:total}]:[];
+}
+function recordedPaymentLabel(a){
+ const ps=recordedPaymentParts(a);
+ return ps.length>1?ps.map(p=>(p.method==='Cartão'&&p.cardType==='credit'?'Crédito':p.method)+' '+R(p.cents/100)).join(' + '):a.pg||'';
+}
+function receivedByMethod(visits,method){
+ return visits.reduce((s,a)=>s+recordedPaymentParts(a).filter(p=>p.method===method).reduce((t,p)=>t+p.cents,0),0)/100;
 }
 function visitParts(a){
  const total=Number(a.v)||0, extra=a.extraService;
